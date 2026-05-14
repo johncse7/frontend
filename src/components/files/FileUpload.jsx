@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, Button, Form, ProgressBar, Alert } from 'react-bootstrap';
+import { Modal, Button, Form, ProgressBar, Alert, Col } from 'react-bootstrap';
 import { Upload } from 'lucide-react';
 import API from '../../services/api';
 

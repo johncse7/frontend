@@ -3,6 +3,7 @@ import DashboardLayout from '../components/layout/DashboardLayout';
 import { Row, Col, Card } from 'react-bootstrap';
 import { FileText, BookOpen, Users, Building, Upload } from 'lucide-react';
 import API from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 const Dashboard = () => {
   const [stats, setStats] = useState({
@@ -12,27 +13,32 @@ const Dashboard = () => {
     departments: 0
   });
 
+  const { user } = useAuth();
+
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const [files, courses, users, departments] = await Promise.all([
-          API.get('/files'),
-          API.get('/courses'),
-          API.get('/users'),
-          API.get('/departments')
-        ]);
+        const promises = [API.get('/files'), API.get('/courses')];
+        
+        if (user?.role === 'admin') {
+          promises.push(API.get('/users'));
+          promises.push(API.get('/departments'));
+        }
+
+        const results = await Promise.all(promises);
+        
         setStats({
-          files: files.data.length,
-          courses: courses.data.length,
-          users: users.data.length,
-          departments: departments.data.length
+          files: results[0]?.data?.length || 0,
+          courses: results[1]?.data?.length || 0,
+          users: user?.role === 'admin' ? results[2]?.data?.length : 0,
+          departments: user?.role === 'admin' ? results[3]?.data?.length : 0
         });
       } catch (error) {
         console.error('Error fetching stats:', error);
       }
     };
-    fetchStats();
-  }, []);
+    if (user) fetchStats();
+  }, [user]);
 
   const statCards = [
     { title: 'Total Files', count: stats.files, icon: <FileText size={24} />, color: '#4e73df' },

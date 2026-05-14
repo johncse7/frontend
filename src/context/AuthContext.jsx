@@ -38,8 +38,28 @@ export const AuthProvider = ({ children }) => {
     navigate('/login');
   };
 
+  const facultyLogin = async (email, password) => {
+    try {
+      const { data } = await API.post('/auth/faculty-login', { email, password });
+      setUser(data);
+      localStorage.setItem('user', JSON.stringify(data));
+      return { success: true };
+    } catch (error) {
+      return { 
+        success: false, 
+        message: error.response?.data?.message || 'Login failed' 
+      };
+    }
+  };
+
+  const updateUser = (data) => {
+    const updatedUser = { ...user, ...data };
+    setUser(updatedUser);
+    localStorage.setItem('user', JSON.stringify(updatedUser));
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, facultyLogin, logout, updateUser }}>
       {!loading && children}
     </AuthContext.Provider>
   );

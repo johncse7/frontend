@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import DashboardLayout from '../components/layout/DashboardLayout';
 import { Row, Col, Card, Button, Form, Table, Modal, Badge } from 'react-bootstrap';
 import { Plus, Edit2, Trash2, BookOpen } from 'lucide-react';
 import API from '../services/api';
 
 const Courses = () => {
+  const navigate = useNavigate();
   const [courses, setCourses] = useState([]);
   const [departments, setDepartments] = useState([]);
   const [faculty, setFaculty] = useState([]);
@@ -114,6 +116,9 @@ const Courses = () => {
                   <td>Sem {course.semester}</td>
                   <td className="text-end px-4">
                     <div className="d-flex justify-content-end gap-2">
+                      <Button variant="light" size="sm" onClick={() => navigate(`/courses/${course._id}`)} title="Open Course File">
+                        <BookOpen size={16} className="text-primary" />
+                      </Button>
                       <Button variant="light" size="sm" onClick={() => handleEdit(course)}>
                         <Edit2 size={16} />
                       </Button>

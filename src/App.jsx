@@ -8,6 +8,7 @@ import Departments from './pages/Departments';
 import UserManagement from './pages/UserManagement';
 import Files from './pages/Files';
 import Profile from './pages/Profile';
+import CourseDetails from './pages/CourseDetails';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './App.css';
 
@@ -31,6 +32,7 @@ function App() {
 
           <Route element={<PrivateRoute roles={['admin', 'faculty']} />}>
             <Route path="/courses" element={<Courses />} />
+            <Route path="/courses/:id" element={<CourseDetails />} />
           </Route>
 
           <Route path="/" element={<Navigate to="/dashboard" />} />

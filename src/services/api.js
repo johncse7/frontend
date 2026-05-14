@@ -1,7 +1,9 @@
 import axios from 'axios';
 
 const API = axios.create({
-  baseURL: 'http://localhost:5000/api'
+  baseURL: import.meta.env.PROD
+    ? 'https://backend-i2vs.onrender.com/api'
+    : 'http://localhost:5000/api'
 });
 
 // Add token to requests

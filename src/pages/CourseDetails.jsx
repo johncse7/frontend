@@ -1,8 +1,41 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import DashboardLayout from '../components/layout/DashboardLayout';
-import { Card, Button, Table, Badge, Modal, Form, ProgressBar } from 'react-bootstrap';
-import { ArrowLeft, Upload, Edit, FileText, CheckCircle, Clock, AlertCircle } from 'lucide-react';
+import { 
+  Box, 
+  Button, 
+  Typography, 
+  Paper, 
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableContainer, 
+  TableHead, 
+  TableRow,
+  IconButton,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  Tooltip,
+  Chip,
+  MenuItem,
+  Select,
+  InputLabel,
+  FormControl,
+  LinearProgress
+} from '@mui/material';
+import { 
+  ArrowBack, 
+  CloudUploadOutlined, 
+  EditOutlined, 
+  DescriptionOutlined, 
+  CheckCircleOutlined, 
+  AccessTimeOutlined, 
+  ErrorOutlineOutlined,
+  DownloadOutlined
+} from '@mui/icons-material';
 import API from '../services/api';
 
 const CourseDetails = () => {
@@ -84,156 +117,212 @@ const CourseDetails = () => {
     }
   };
 
-  const getStatusBadge = (status) => {
+  const getStatusChip = (status) => {
     switch (status) {
-      case 'Uploaded': return <Badge bg="info" className="px-2 py-1"><Clock size={12} className="me-1" /> Uploaded</Badge>;
-      case 'Reviewed': return <Badge bg="success" className="px-2 py-1"><CheckCircle size={12} className="me-1" /> Reviewed</Badge>;
-      default: return <Badge bg="warning" text="dark" className="px-2 py-1"><AlertCircle size={12} className="me-1" /> Pending</Badge>;
+      case 'Uploaded': 
+        return <Chip icon={<AccessTimeOutlined fontSize="small" />} label="Uploaded" color="info" size="small" />;
+      case 'Reviewed': 
+        return <Chip icon={<CheckCircleOutlined fontSize="small" />} label="Reviewed" color="success" size="small" />;
+      default: 
+        return <Chip icon={<ErrorOutlineOutlined fontSize="small" />} label="Pending" color="warning" size="small" />;
     }
   };
 
-  if (loading) return <DashboardLayout><div className="p-5 text-center">Loading...</div></DashboardLayout>;
+  if (loading) return (
+    <DashboardLayout>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}>
+        <Typography variant="h6" color="text.secondary">Loading Course Details...</Typography>
+      </Box>
+    </DashboardLayout>
+  );
 
   return (
     <DashboardLayout>
-      <div className="d-flex align-items-center gap-3 mb-4">
-        <Button variant="light" onClick={() => navigate('/courses')} className="rounded-circle p-2 shadow-sm">
-          <ArrowLeft size={20} />
-        </Button>
-        <div>
-          <h1 className="h3 mb-0 text-gray-800 fw-bold">{course.title}</h1>
-          <p className="text-muted mb-0">{course.code} | Semester {course.semester} | {course.department?.name}</p>
-        </div>
-      </div>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 4 }}>
+        <IconButton 
+          onClick={() => navigate('/courses')} 
+          sx={{ bgcolor: 'white', boxShadow: '0 2px 4px rgba(0,0,0,0.05)', border: '1px solid #e2e8f0' }}
+        >
+          <ArrowBack color="action" />
+        </IconButton>
+        <Box>
+          <Typography variant="h4" fontWeight="bold" color="text.primary">
+            {course.title}
+          </Typography>
+          <Typography variant="body1" color="text.secondary">
+            {course.code} | Semester {course.semester} | {course.department?.name}
+          </Typography>
+        </Box>
+      </Box>
 
-      <Card className="shadow-sm border-0">
-        <Card.Header className="bg-white py-3">
-          <h5 className="mb-0 fw-bold">Course File Sections</h5>
-        </Card.Header>
-        <div className="table-responsive">
-          <Table hover className="align-middle mb-0">
-            <thead className="bg-light">
-              <tr>
-                <th className="px-4 py-3" style={{ width: '50px' }}>#</th>
-                <th>Section Name</th>
-                <th>Assigned Faculty</th>
-                <th>Status</th>
-                <th>File</th>
-                <th className="text-end px-4">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {course.sections.map((section, index) => (
-                <tr key={section._id}>
-                  <td className="px-4 text-muted">{index + 1}</td>
-                  <td className="fw-bold">{section.sectionName}</td>
-                  <td>{section.assignedTo || 'N/A'}</td>
-                  <td>{getStatusBadge(section.status)}</td>
-                  <td>
-                    {section.fileUrl ? (
-                      <div className="d-flex align-items-center gap-2">
-                        <FileText size={16} className="text-primary" />
-                        <span className="small text-truncate" style={{ maxWidth: '150px' }}>{section.fileName}</span>
-                      </div>
-                    ) : (
-                      <span className="text-muted small">No file</span>
-                    )}
-                  </td>
-                  <td className="text-end px-4">
-                    <div className="d-flex justify-content-end gap-2">
-                      {section.fileUrl && (
-                        <Button 
-                          variant="outline-success" 
-                          size="sm" 
-                          onClick={() => window.open(`${API.defaults.baseURL}/courses/${id}/sections/${section._id}/download`, '_blank')}
-                          title="Download File"
-                        >
-                          <FileText size={14} />
-                        </Button>
-                      )}
-                      <Button variant="outline-primary" size="sm" onClick={() => handleUploadClick(section)} title="Upload File">
-                        <Upload size={14} />
-                      </Button>
-                      <Button variant="outline-secondary" size="sm" onClick={() => handleEditClick(section)} title="Edit Details">
-                        <Edit size={14} />
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        </div>
-      </Card>
+      <TableContainer component={Paper} elevation={0} sx={{ borderRadius: 2, boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)' }}>
+        <Box sx={{ px: 3, py: 2, borderBottom: '1px solid #e2e8f0', bgcolor: 'white' }}>
+          <Typography variant="h6" fontWeight="bold">
+            Course File Sections
+          </Typography>
+        </Box>
+        <Table sx={{ minWidth: 650 }} aria-label="sections table">
+          <TableHead sx={{ bgcolor: '#f8fafc' }}>
+            <TableRow>
+              <TableCell sx={{ fontWeight: 'bold', color: '#475569', width: 50 }}>#</TableCell>
+              <TableCell sx={{ fontWeight: 'bold', color: '#475569' }}>Section Name</TableCell>
+              <TableCell sx={{ fontWeight: 'bold', color: '#475569' }}>Assigned Faculty</TableCell>
+              <TableCell sx={{ fontWeight: 'bold', color: '#475569' }}>Status</TableCell>
+              <TableCell sx={{ fontWeight: 'bold', color: '#475569' }}>File</TableCell>
+              <TableCell align="right" sx={{ fontWeight: 'bold', color: '#475569' }}>Actions</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {course.sections.map((section, index) => (
+              <TableRow
+                key={section._id}
+                sx={{ '&:last-child td, &:last-child th': { border: 0 }, '&:hover': { bgcolor: '#f8fafc' } }}
+              >
+                <TableCell sx={{ color: 'text.secondary' }}>{index + 1}</TableCell>
+                <TableCell sx={{ fontWeight: 'bold' }}>{section.sectionName}</TableCell>
+                <TableCell>{section.assignedTo || 'N/A'}</TableCell>
+                <TableCell>{getStatusChip(section.status)}</TableCell>
+                <TableCell>
+                  {section.fileUrl ? (
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <DescriptionOutlined color="primary" fontSize="small" />
+                      <Typography variant="body2" sx={{ maxWidth: 150, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {section.fileName}
+                      </Typography>
+                    </Box>
+                  ) : (
+                    <Typography variant="body2" color="text.secondary">No file</Typography>
+                  )}
+                </TableCell>
+                <TableCell align="right">
+                  {section.fileUrl && (
+                    <Tooltip title="Download File">
+                      <IconButton 
+                        color="success" 
+                        onClick={() => window.open(`${API.defaults.baseURL}/courses/${id}/sections/${section._id}/download`, '_blank')}
+                        sx={{ mr: 1, bgcolor: 'rgba(34, 197, 94, 0.1)' }}
+                      >
+                        <DownloadOutlined fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                  <Tooltip title="Upload File">
+                    <IconButton 
+                      color="primary" 
+                      onClick={() => handleUploadClick(section)}
+                      sx={{ mr: 1, bgcolor: 'rgba(14, 165, 233, 0.1)' }}
+                    >
+                      <CloudUploadOutlined fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                  <Tooltip title="Edit Details">
+                    <IconButton 
+                      color="default" 
+                      onClick={() => handleEditClick(section)}
+                      sx={{ bgcolor: 'rgba(100, 116, 139, 0.1)' }}
+                    >
+                      <EditOutlined fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
 
       {/* Edit Modal */}
-      <Modal show={showEditModal} onHide={() => setShowEditModal(false)} centered>
-        <Modal.Header closeButton>
-          <Modal.Title>Edit Section: {currentSection?.sectionName}</Modal.Title>
-        </Modal.Header>
-        <Form onSubmit={handleEditSubmit}>
-          <Modal.Body>
-            <Form.Group className="mb-3">
-              <Form.Label>Assigned Faculty / Person</Form.Label>
-              <Form.Control 
-                type="text" 
-                value={editData.assignedTo}
-                onChange={(e) => setEditData({ ...editData, assignedTo: e.target.value })}
-              />
-            </Form.Group>
-            <Form.Group className="mb-3">
-              <Form.Label>Status</Form.Label>
-              <Form.Select 
+      <Dialog open={showEditModal} onClose={() => setShowEditModal(false)} maxWidth="sm" fullWidth slotProps={{ paper: { sx: { borderRadius: 3 } } }}>
+        <DialogTitle sx={{ fontWeight: 'bold', pb: 1 }}>
+          Edit Section: {currentSection?.sectionName}
+        </DialogTitle>
+        <Box component="form" onSubmit={handleEditSubmit}>
+          <DialogContent>
+            <TextField
+              margin="dense"
+              label="Assigned Faculty / Person"
+              type="text"
+              fullWidth
+              variant="outlined"
+              value={editData.assignedTo}
+              onChange={e => setEditData({...editData, assignedTo: e.target.value})}
+              sx={{ mb: 3 }}
+            />
+            <FormControl fullWidth sx={{ mb: 3 }}>
+              <InputLabel id="status-select-label">Status</InputLabel>
+              <Select
+                labelId="status-select-label"
+                id="status-select"
                 value={editData.status}
-                onChange={(e) => setEditData({ ...editData, status: e.target.value })}
+                label="Status"
+                onChange={e => setEditData({...editData, status: e.target.value})}
               >
-                <option value="Pending">Pending</option>
-                <option value="Uploaded">Uploaded</option>
-                <option value="Reviewed">Reviewed</option>
-              </Form.Select>
-            </Form.Group>
-            <Form.Group className="mb-3">
-              <Form.Label>Remarks</Form.Label>
-              <Form.Control 
-                as="textarea" 
-                rows={3} 
-                value={editData.remarks}
-                onChange={(e) => setEditData({ ...editData, remarks: e.target.value })}
-              />
-            </Form.Group>
-          </Modal.Body>
-          <Modal.Footer>
-            <Button variant="light" onClick={() => setShowEditModal(false)}>Cancel</Button>
-            <Button variant="primary" type="submit">Save Changes</Button>
-          </Modal.Footer>
-        </Form>
-      </Modal>
+                <MenuItem value="Pending">Pending</MenuItem>
+                <MenuItem value="Uploaded">Uploaded</MenuItem>
+                <MenuItem value="Reviewed">Reviewed</MenuItem>
+              </Select>
+            </FormControl>
+            <TextField
+              margin="dense"
+              label="Remarks"
+              type="text"
+              fullWidth
+              variant="outlined"
+              multiline
+              rows={3}
+              value={editData.remarks}
+              onChange={e => setEditData({...editData, remarks: e.target.value})}
+            />
+          </DialogContent>
+          <DialogActions sx={{ px: 3, pb: 3 }}>
+            <Button onClick={() => setShowEditModal(false)} color="inherit" sx={{ textTransform: 'none', fontWeight: 'bold' }}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="contained" sx={{ textTransform: 'none', fontWeight: 'bold', borderRadius: 2 }}>
+              Save Changes
+            </Button>
+          </DialogActions>
+        </Box>
+      </Dialog>
 
       {/* Upload Modal */}
-      <Modal show={showUploadModal} onHide={() => setShowUploadModal(false)} centered>
-        <Modal.Header closeButton>
-          <Modal.Title>Upload File: {currentSection?.sectionName}</Modal.Title>
-        </Modal.Header>
-        <Form onSubmit={handleUploadSubmit}>
-          <Modal.Body>
-            <Form.Group className="mb-3">
-              <Form.Label>Select File (PDF, DOCX, PPT, Image)</Form.Label>
-              <Form.Control 
-                type="file" 
-                onChange={(e) => setUploadFile(e.target.files[0])}
-                required
-              />
-            </Form.Group>
-            {uploading && <ProgressBar animated now={100} className="mb-3" label="Uploading..." />}
-          </Modal.Body>
-          <Modal.Footer>
-            <Button variant="light" onClick={() => setShowUploadModal(false)}>Cancel</Button>
-            <Button variant="primary" type="submit" disabled={uploading}>
+      <Dialog open={showUploadModal} onClose={() => setShowUploadModal(false)} maxWidth="sm" fullWidth slotProps={{ paper: { sx: { borderRadius: 3 } } }}>
+        <DialogTitle sx={{ fontWeight: 'bold', pb: 1 }}>
+          Upload File: {currentSection?.sectionName}
+        </DialogTitle>
+        <Box component="form" onSubmit={handleUploadSubmit}>
+          <DialogContent>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+              Select File (PDF, DOCX, PPT, Image)
+            </Typography>
+            <TextField
+              type="file"
+              fullWidth
+              variant="outlined"
+              onChange={(e) => setUploadFile(e.target.files[0])}
+              required
+              sx={{ mb: 3 }}
+              slotProps={{ inputLabel: { shrink: true } }}
+            />
+            {uploading && (
+              <Box sx={{ width: '100%', mb: 2 }}>
+                <LinearProgress />
+                <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block', textAlign: 'center' }}>
+                  Uploading...
+                </Typography>
+              </Box>
+            )}
+          </DialogContent>
+          <DialogActions sx={{ px: 3, pb: 3 }}>
+            <Button onClick={() => setShowUploadModal(false)} color="inherit" sx={{ textTransform: 'none', fontWeight: 'bold' }}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="contained" disabled={uploading} sx={{ textTransform: 'none', fontWeight: 'bold', borderRadius: 2 }}>
               {uploading ? 'Uploading...' : 'Start Upload'}
             </Button>
-          </Modal.Footer>
-        </Form>
-      </Modal>
+          </DialogActions>
+        </Box>
+      </Dialog>
     </DashboardLayout>
   );
 };

@@ -1,9 +1,30 @@
-import { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import DashboardLayout from '../../components/layout/DashboardLayout';
-import { Card, Form, Button, Row, Col, ProgressBar, Toast, ToastContainer, Alert } from 'react-bootstrap';
-import { UploadCloud, FileText, CheckCircle, AlertTriangle } from 'lucide-react';
-import API, { uploadImage } from '../../services/api';
+import { 
+  Box, 
+  Grid, 
+  Card, 
+  CardContent, 
+  Typography, 
+  Button,
+  TextField,
+  MenuItem,
+  Select,
+  InputLabel,
+  FormControl,
+  LinearProgress,
+  Snackbar,
+  Alert,
+  Autocomplete
+} from '@mui/material';
+import { 
+  CloudUploadOutlined, 
+  DescriptionOutlined, 
+  CheckCircleOutlined, 
+  ErrorOutlineOutlined 
+} from '@mui/icons-material';
+import API from '../../services/api';
 
 const UploadContent = () => {
   const location = useLocation();
@@ -34,7 +55,7 @@ const UploadContent = () => {
       setCourses(data);
     } catch (error) {
       console.error('Failed to fetch courses', error);
-      showToast('Failed to load courses. Please try again.', 'danger');
+      showToast('Failed to load courses. Please try again.', 'error');
     }
   };
 
@@ -53,10 +74,14 @@ const UploadContent = () => {
     setToast({ show: true, message, type });
   };
 
+  const handleCloseToast = () => {
+    setToast({ ...toast, show: false });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!file) {
-      showToast('Please select a file to upload.', 'danger');
+      showToast('Please select a file to upload.', 'error');
       return;
     }
 
@@ -71,7 +96,6 @@ const UploadContent = () => {
     data.append('fileType', formData.fileType);
 
     try {
-      // Custom config for upload progress
       const config = {
         headers: {
           'Content-Type': 'multipart/form-data'
@@ -86,7 +110,6 @@ const UploadContent = () => {
       
       showToast('Content uploaded successfully!');
       
-      // Reset form
       setFormData({
         courseId: formData.courseId,
         title: '',
@@ -102,7 +125,7 @@ const UploadContent = () => {
 
     } catch (error) {
       setProgress(0);
-      showToast(error.response?.data?.message || 'Upload failed. Please try again.', 'danger');
+      showToast(error.response?.data?.message || 'Upload failed. Please try again.', 'error');
     } finally {
       setUploading(false);
     }
@@ -110,215 +133,218 @@ const UploadContent = () => {
 
   return (
     <DashboardLayout>
-      <div className="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 className="h3 mb-0 text-gray-800 fw-bold">Upload Course Content</h1>
-      </div>
+      <Box sx={{ mb: 4 }}>
+        <Typography variant="h4" fontWeight="bold" color="text.primary">
+          Upload Course Content
+        </Typography>
+        <Typography variant="body1" color="text.secondary">
+          Upload files and resources for your assigned courses
+        </Typography>
+      </Box>
 
-      <Row className="justify-content-center">
-        <Col lg={8}>
-          <Card className="shadow-sm border-0 rounded-3">
-            <Card.Header className="bg-white py-3 border-bottom d-flex align-items-center">
-              <div className="bg-primary bg-opacity-10 text-primary p-2 rounded me-3">
-                <UploadCloud size={20} />
-              </div>
-              <h6 className="m-0 font-weight-bold text-primary fw-bold">Upload New Resource</h6>
-            </Card.Header>
-            <Card.Body className="p-4 p-md-5">
-              
-              <Form onSubmit={handleSubmit}>
-                <Form.Group className="mb-4">
-                  <Form.Label className="fw-bold text-dark">Select Course <span className="text-danger">*</span></Form.Label>
+      <Grid container sx={{ justifyContent: 'center' }}>
+        <Grid size={{ xs: 12, md: 8 }}>
+          <Card elevation={0} sx={{ borderRadius: 3, boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)' }}>
+            <Box sx={{ p: 3, borderBottom: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: 2 }}>
+              <Box sx={{ bgcolor: 'rgba(59, 130, 246, 0.1)', p: 1, borderRadius: 2 }}>
+                <CloudUploadOutlined sx={{ color: '#3b82f6' }} />
+              </Box>
+              <Typography variant="h6" fontWeight="bold" color="primary.main">
+                Upload New Resource
+              </Typography>
+            </Box>
+            
+            <CardContent sx={{ p: 4 }}>
+              <Box component="form" onSubmit={handleSubmit}>
+                <Box sx={{ mb: 4 }}>
+                  <Typography variant="subtitle2" fontWeight="bold" sx={{ mb: 1, color: 'text.primary' }}>
+                    Select Course <Typography component="span" color="error">*</Typography>
+                  </Typography>
                   {courses.length === 0 ? (
-                    <div className="text-muted p-2 border rounded bg-light">No courses available</div>
+                    <Box sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 1, color: 'text.secondary', border: '1px solid #e2e8f0' }}>
+                      No courses available
+                    </Box>
                   ) : (
-                    <div className="position-relative">
-                      <Form.Control
-                        type="text"
-                        placeholder="-- Type to search course --"
-                        value={
-                          courses.find(c => c._id === formData.courseId)
-                            ? `${courses.find(c => c._id === formData.courseId).code} - ${courses.find(c => c._id === formData.courseId).title}`
-                            : formData.searchQuery || ''
-                        }
-                        onChange={(e) => {
-                          setFormData({ ...formData, courseId: '', searchQuery: e.target.value });
-                        }}
-                        onFocus={() => setFormData({ ...formData, showDropdown: true })}
-                        onBlur={() => setTimeout(() => setFormData(prev => ({ ...prev, showDropdown: false })), 200)}
-                        required={!formData.courseId}
-                        className="py-2 bg-light border-0 shadow-none"
-                        disabled={uploading}
-                      />
-                      {formData.showDropdown && (
-                        <div 
-                          className="position-absolute w-100 bg-white border rounded shadow-sm mt-1" 
-                          style={{ maxHeight: '200px', overflowY: 'auto', zIndex: 1000 }}
-                        >
-                          {courses
-                            .filter(course => 
-                              `${course.code} ${course.title} ${course.department?.name}`.toLowerCase().includes((formData.searchQuery || '').toLowerCase())
-                            )
-                            .map(course => (
-                              <div
-                                key={course._id}
-                                className="p-2 border-bottom text-dark"
-                                style={{ cursor: 'pointer' }}
-                                onClick={() => setFormData({ ...formData, courseId: course._id, searchQuery: '', showDropdown: false })}
-                                onMouseEnter={(e) => e.target.classList.add('bg-light')}
-                                onMouseLeave={(e) => e.target.classList.remove('bg-light')}
-                              >
-                                <strong>{course.code}</strong> - {course.title}
-                                {course.department && <small className="text-muted d-block">{course.department.name}</small>}
-                              </div>
-                            ))}
-                        </div>
+                    <Autocomplete
+                      options={courses}
+                      getOptionLabel={(option) => `${option.code} - ${option.title}`}
+                      value={courses.find(c => c._id === formData.courseId) || null}
+                      onChange={(event, newValue) => {
+                        setFormData({ ...formData, courseId: newValue ? newValue._id : '' });
+                      }}
+                      disabled={uploading}
+                      renderInput={(params) => (
+                        <TextField 
+                          {...params} 
+                          placeholder="-- Type to search course --" 
+                          variant="outlined" 
+                          required={!formData.courseId}
+                        />
                       )}
-                    </div>
+                    />
                   )}
-                </Form.Group>
+                </Box>
 
-                <Row>
-                  <Col md={8}>
-                    <Form.Group className="mb-4">
-                      <Form.Label className="fw-bold text-dark">Content Title (Section) <span className="text-danger">*</span></Form.Label>
-                      <Form.Select 
-                        name="title" 
-                        value={formData.title} 
-                        onChange={handleInputChange} 
-                        required 
-                        className="py-2 bg-light border-0 shadow-none"
-                        disabled={uploading}
+                <Grid container spacing={3} sx={{ mb: 4 }}>
+                  <Grid size={{ xs: 12, md: 8 }}>
+                    <Typography variant="subtitle2" fontWeight="bold" sx={{ mb: 1, color: 'text.primary' }}>
+                      Content Title (Section) <Typography component="span" color="error">*</Typography>
+                    </Typography>
+                    <FormControl fullWidth required disabled={uploading}>
+                      <Select
+                        name="title"
+                        value={formData.title}
+                        onChange={handleInputChange}
+                        displayEmpty
                       >
-                        <option value="">-- Select Section --</option>
-                        <option value="CIS">CIS</option>
-                        <option value="LP">LP</option>
-                        <option value="Timetable">Timetable</option>
-                        <option value="Lecture / Content">Lecture / Content</option>
-                        <option value="Unitwise Q Bank">Unitwise Q Bank</option>
-                        <option value="University Question Papers">University Question Papers</option>
-                        <option value="Internal Test Question Papers">Internal Test Question Papers</option>
-                        <option value="Quality of Internal Question Paper">Quality of Internal Question Paper</option>
-                        <option value="Sample Internal Answer Sheets">Sample Internal Answer Sheets</option>
-                        <option value="Assignments / Class Test Questions">Assignments / Class Test Questions</option>
-                        <option value="Sample Assignments">Sample Assignments</option>
-                        <option value="Course Beyond Syllabus">Course Beyond Syllabus</option>
-                        <option value="Student Roll List">Student Roll List</option>
-                        <option value="Course End Survey">Course End Survey</option>
-                        <option value="Other">Other</option>
-                      </Form.Select>
-                    </Form.Group>
-                  </Col>
-                  <Col md={4}>
-                    <Form.Group className="mb-4">
-                      <Form.Label className="fw-bold text-dark">Content Type <span className="text-danger">*</span></Form.Label>
-                      <Form.Select 
-                        name="fileType" 
-                        value={formData.fileType} 
-                        onChange={handleInputChange} 
-                        required
-                        className="py-2 bg-light border-0 shadow-none"
-                        disabled={uploading}
+                        <MenuItem value="" disabled>-- Select Section --</MenuItem>
+                        {[
+                          'CIS', 'LP', 'Timetable', 'Lecture / Content', 'Unitwise Q Bank',
+                          'University Question Papers', 'Internal Test Question Papers',
+                          'Quality of Internal Question Paper', 'Sample Internal Answer Sheets',
+                          'Assignments / Class Test Questions', 'Sample Assignments',
+                          'Course Beyond Syllabus', 'Student Roll List', 'Course End Survey', 'Other'
+                        ].map(sec => <MenuItem key={sec} value={sec}>{sec}</MenuItem>)}
+                      </Select>
+                    </FormControl>
+                  </Grid>
+                  <Grid size={{ xs: 12, md: 4 }}>
+                    <Typography variant="subtitle2" fontWeight="bold" sx={{ mb: 1, color: 'text.primary' }}>
+                      Content Type <Typography component="span" color="error">*</Typography>
+                    </Typography>
+                    <FormControl fullWidth required disabled={uploading}>
+                      <Select
+                        name="fileType"
+                        value={formData.fileType}
+                        onChange={handleInputChange}
                       >
-                        <option value="PDF">PDF Document</option>
-                        <option value="Video">Video File</option>
-                        <option value="PPT">PowerPoint</option>
-                        <option value="DOC">Word Document</option>
-                        <option value="ZIP">ZIP Archive</option>
-                        <option value="Other">Other</option>
-                      </Form.Select>
-                    </Form.Group>
-                  </Col>
-                </Row>
+                        <MenuItem value="PDF">PDF Document</MenuItem>
+                        <MenuItem value="Video">Video File</MenuItem>
+                        <MenuItem value="PPT">PowerPoint</MenuItem>
+                        <MenuItem value="DOC">Word Document</MenuItem>
+                        <MenuItem value="ZIP">ZIP Archive</MenuItem>
+                        <MenuItem value="Other">Other</MenuItem>
+                      </Select>
+                    </FormControl>
+                  </Grid>
+                </Grid>
 
-                <Form.Group className="mb-4">
-                  <Form.Label className="fw-bold text-dark">Description (Optional)</Form.Label>
-                  <Form.Control 
-                    as="textarea" 
-                    rows={3} 
-                    name="description" 
-                    value={formData.description} 
-                    onChange={handleInputChange} 
+                <Box sx={{ mb: 4 }}>
+                  <Typography variant="subtitle2" fontWeight="bold" sx={{ mb: 1, color: 'text.primary' }}>
+                    Description (Optional)
+                  </Typography>
+                  <TextField
+                    fullWidth
+                    multiline
+                    rows={3}
+                    name="description"
+                    value={formData.description}
+                    onChange={handleInputChange}
                     placeholder="Brief description of this material..."
-                    className="bg-light border-0 shadow-none"
                     disabled={uploading}
                   />
-                </Form.Group>
+                </Box>
 
-                <Form.Group className="mb-5">
-                  <Form.Label className="fw-bold text-dark">Upload File <span className="text-danger">*</span></Form.Label>
-                  <div 
-                    className={`border border-2 border-dashed rounded-3 p-4 text-center ${file ? 'bg-light border-primary' : 'bg-white'}`}
-                    style={{ position: 'relative', transition: 'all 0.3s' }}
+                <Box sx={{ mb: 4 }}>
+                  <Typography variant="subtitle2" fontWeight="bold" sx={{ mb: 1, color: 'text.primary' }}>
+                    Upload File <Typography component="span" color="error">*</Typography>
+                  </Typography>
+                  <Box 
+                    sx={{ 
+                      position: 'relative',
+                      border: '2px dashed',
+                      borderColor: file ? 'primary.main' : '#cbd5e1',
+                      bgcolor: file ? 'rgba(59, 130, 246, 0.05)' : '#f8fafc',
+                      borderRadius: 2,
+                      p: 4,
+                      textAlign: 'center',
+                      transition: 'all 0.3s'
+                    }}
                   >
                     <input 
                       type="file" 
                       ref={fileInputRef}
                       onChange={handleFileChange}
-                      className="position-absolute top-0 start-0 w-100 h-100 opacity-0"
-                      style={{ cursor: 'pointer' }}
+                      style={{ 
+                        position: 'absolute', 
+                        top: 0, left: 0, width: '100%', height: '100%', 
+                        opacity: 0, cursor: 'pointer' 
+                      }}
                       required
                       disabled={uploading}
                     />
                     
                     {file ? (
-                      <div className="d-flex flex-column align-items-center text-primary">
-                        <FileText size={48} className="mb-2" />
-                        <h6 className="fw-bold mb-1">{file.name}</h6>
-                        <small className="text-muted">{(file.size / (1024 * 1024)).toFixed(2)} MB</small>
-                      </div>
+                      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', color: 'primary.main' }}>
+                        <DescriptionOutlined sx={{ fontSize: 48, mb: 2 }} />
+                        <Typography variant="subtitle1" fontWeight="bold">{file.name}</Typography>
+                        <Typography variant="body2" color="text.secondary">{(file.size / (1024 * 1024)).toFixed(2)} MB</Typography>
+                      </Box>
                     ) : (
-                      <div className="d-flex flex-column align-items-center text-muted">
-                        <UploadCloud size={48} className="mb-3 opacity-50" />
-                        <h6 className="fw-bold mb-1">Click or drag file to this area to upload</h6>
-                        <small>Support for a single or bulk upload. Strictly prohibit from uploading company data or other band files.</small>
-                      </div>
+                      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', color: 'text.secondary' }}>
+                        <CloudUploadOutlined sx={{ fontSize: 48, mb: 2, opacity: 0.5 }} />
+                        <Typography variant="subtitle1" fontWeight="bold" gutterBottom>Click or drag file to this area to upload</Typography>
+                        <Typography variant="body2">Support for a single or bulk upload. Strictly prohibit from uploading company data or other band files.</Typography>
+                      </Box>
                     )}
-                  </div>
-                </Form.Group>
+                  </Box>
+                </Box>
 
                 {uploading && (
-                  <div className="mb-4">
-                    <div className="d-flex justify-content-between small mb-1 fw-bold text-primary">
-                      <span>Uploading...</span>
-                      <span>{progress}%</span>
-                    </div>
-                    <ProgressBar now={progress} variant="primary" style={{ height: '8px' }} />
-                    <small className="text-muted mt-2 d-block text-center">
+                  <Box sx={{ mb: 4 }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                      <Typography variant="body2" fontWeight="bold" color="primary.main">Uploading...</Typography>
+                      <Typography variant="body2" fontWeight="bold" color="primary.main">{progress}%</Typography>
+                    </Box>
+                    <LinearProgress variant="determinate" value={progress} sx={{ height: 8, borderRadius: 4 }} />
+                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', textAlign: 'center', mt: 1 }}>
                       Please don't close this page while upload is in progress.
-                    </small>
-                  </div>
+                    </Typography>
+                  </Box>
                 )}
 
-                <div className="d-flex justify-content-end gap-2 border-top pt-4">
-                  <Button variant="light" type="button" onClick={() => navigate(-1)} disabled={uploading}>
+                <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, pt: 3, borderTop: '1px solid #e2e8f0' }}>
+                  <Button 
+                    variant="text" 
+                    color="inherit" 
+                    onClick={() => navigate(-1)} 
+                    disabled={uploading}
+                    sx={{ fontWeight: 'bold', textTransform: 'none' }}
+                  >
                     Cancel
                   </Button>
-                  <Button variant="primary" type="submit" disabled={uploading || !formData.courseId || !formData.title || !file} className="px-4 fw-bold shadow-sm d-flex align-items-center gap-2">
-                    <UploadCloud size={18} />
+                  <Button 
+                    type="submit" 
+                    variant="contained" 
+                    color="primary" 
+                    disabled={uploading || !formData.courseId || !formData.title || !file}
+                    startIcon={!uploading && <CloudUploadOutlined />}
+                    sx={{ fontWeight: 'bold', textTransform: 'none', borderRadius: 2, px: 3 }}
+                  >
                     {uploading ? 'Uploading...' : 'Upload Content'}
                   </Button>
-                </div>
-              </Form>
-
-            </Card.Body>
+                </Box>
+              </Box>
+            </CardContent>
           </Card>
-        </Col>
-      </Row>
+        </Grid>
+      </Grid>
 
-      {/* Toast Notification */}
-      <ToastContainer position="top-end" className="p-4" style={{ zIndex: 9999 }}>
-        <Toast show={toast.show} onClose={() => setToast({ ...toast, show: false })} delay={4000} autohide bg={toast.type === 'success' ? 'white' : 'danger'}>
-          <Toast.Body className={`d-flex align-items-center ${toast.type === 'success' ? 'text-dark' : 'text-white fw-bold'}`}>
-            {toast.type === 'success' ? (
-              <CheckCircle size={20} className="text-success me-2" />
-            ) : (
-              <AlertTriangle size={20} className="me-2" />
-            )}
-            {toast.message}
-          </Toast.Body>
-        </Toast>
-      </ToastContainer>
-
+      <Snackbar 
+        open={toast.show} 
+        autoHideDuration={4000} 
+        onClose={handleCloseToast}
+        anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        <Alert 
+          onClose={handleCloseToast} 
+          severity={toast.type} 
+          sx={{ width: '100%', borderRadius: 2 }}
+          icon={toast.type === 'success' ? <CheckCircleOutlined /> : <ErrorOutlineOutlined />}
+        >
+          {toast.message}
+        </Alert>
+      </Snackbar>
     </DashboardLayout>
   );
 };

@@ -9,13 +9,11 @@ import UserManagement from './pages/UserManagement';
 import Files from './pages/Files';
 import Profile from './pages/Profile';
 import CourseDetails from './pages/CourseDetails';
-import FacultyLogin from './pages/auth/FacultyLogin';
 import FacultyDashboard from './pages/faculty/FacultyDashboard';
 import FacultyCourses from './pages/faculty/FacultyCourses';
 import UploadContent from './pages/faculty/UploadContent';
 import MyUploads from './pages/faculty/MyUploads';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import './App.css';
 
 function App() {
   return (
@@ -23,7 +21,7 @@ function App() {
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<Login />} />
-          <Route path="/faculty-login" element={<FacultyLogin />} />
+          <Route path="/faculty-login" element={<Navigate to="/login" replace />} />
           
           <Route element={<PrivateRoute />}>
             <Route path="/dashboard" element={<Dashboard />} />

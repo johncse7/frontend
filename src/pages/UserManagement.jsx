@@ -1,7 +1,30 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import DashboardLayout from '../components/layout/DashboardLayout';
-import { Card, Button, Form, Table, Modal, Badge } from 'react-bootstrap';
-import { Plus, Trash2, Shield } from 'lucide-react';
+import { 
+  Box, 
+  Button, 
+  Typography, 
+  Paper, 
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableContainer, 
+  TableHead, 
+  TableRow,
+  IconButton,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  Tooltip,
+  Chip,
+  MenuItem,
+  Select,
+  InputLabel,
+  FormControl
+} from '@mui/material';
+import { Add, DeleteOutlined, ShieldOutlined, PersonOutlined, SchoolOutlined } from '@mui/icons-material';
 import API from '../services/api';
 
 const UserManagement = () => {
@@ -27,67 +50,178 @@ const UserManagement = () => {
       setShowModal(false);
       fetchUsers();
       setNewUser({ name: '', email: '', password: '', role: 'student', department: '' });
-    } catch (error) { alert(error.response?.data?.message || 'Registration failed'); }
+    } catch (error) { 
+      alert(error.response?.data?.message || 'Registration failed'); 
+    }
   };
 
   const deleteUser = async (id) => {
-    if (window.confirm('Delete this user?')) {
+    if (window.confirm('Are you sure you want to delete this user?')) {
       try { await API.delete(`/users/${id}`); fetchUsers(); } catch (error) { alert('Delete failed'); }
+    }
+  };
+
+  const getRoleChip = (role) => {
+    switch(role) {
+      case 'admin':
+        return <Chip icon={<ShieldOutlined fontSize="small" />} label="Admin" color="error" size="small" />;
+      case 'faculty':
+        return <Chip icon={<SchoolOutlined fontSize="small" />} label="Faculty" color="primary" size="small" />;
+      default:
+        return <Chip icon={<PersonOutlined fontSize="small" />} label="Student" color="success" size="small" />;
     }
   };
 
   return (
     <DashboardLayout>
-      <div className="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 className="h3 mb-0 text-gray-800 fw-bold">User Management</h1>
-        <Button variant="primary" onClick={() => setShowModal(true)} className="d-flex align-items-center gap-2 shadow-sm">
-          <Plus size={18} />
-          <span>Add New User</span>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
+        <Box>
+          <Typography variant="h4" fontWeight="bold" color="text.primary">
+            User Management
+          </Typography>
+          <Typography variant="body1" color="text.secondary">
+            Manage system users and access roles
+          </Typography>
+        </Box>
+        <Button 
+          variant="contained" 
+          color="primary" 
+          startIcon={<Add />}
+          onClick={() => setShowModal(true)}
+          sx={{ borderRadius: 2, textTransform: 'none', px: 3 }}
+        >
+          Add New User
         </Button>
-      </div>
-      <Card className="shadow-sm border-0">
-        <Table hover className="align-middle mb-0">
-          <thead className="bg-light">
-            <tr>
-              <th className="px-4 py-3">Name</th>
-              <th>Email</th>
-              <th>Role</th>
-              <th>Department</th>
-              <th className="text-end px-4">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {users.map(user => (
-              <tr key={user._id}>
-                <td className="px-4 fw-bold">{user.name}</td>
-                <td>{user.email}</td>
-                <td><Badge bg={user.role === 'admin' ? 'danger' : user.role === 'faculty' ? 'primary' : 'success'}>{user.role}</Badge></td>
-                <td>{user.department?.name || 'N/A'}</td>
-                <td className="text-end px-4">
-                  <Button variant="light" size="sm" className="text-danger" onClick={() => deleteUser(user._id)}><Trash2 size={16} /></Button>
-                </td>
-              </tr>
+      </Box>
+
+      <TableContainer component={Paper} elevation={0} sx={{ borderRadius: 2, boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)' }}>
+        <Table sx={{ minWidth: 650 }} aria-label="users table">
+          <TableHead sx={{ bgcolor: '#f8fafc' }}>
+            <TableRow>
+              <TableCell sx={{ fontWeight: 'bold', color: '#475569' }}>Name</TableCell>
+              <TableCell sx={{ fontWeight: 'bold', color: '#475569' }}>Email</TableCell>
+              <TableCell sx={{ fontWeight: 'bold', color: '#475569' }}>Role</TableCell>
+              <TableCell sx={{ fontWeight: 'bold', color: '#475569' }}>Department</TableCell>
+              <TableCell align="right" sx={{ fontWeight: 'bold', color: '#475569' }}>Actions</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {users.map((user) => (
+              <TableRow
+                key={user._id}
+                sx={{ '&:last-child td, &:last-child th': { border: 0 }, '&:hover': { bgcolor: '#f8fafc' } }}
+              >
+                <TableCell component="th" scope="row" sx={{ fontWeight: 'medium' }}>
+                  {user.name}
+                </TableCell>
+                <TableCell sx={{ color: 'text.secondary' }}>{user.email}</TableCell>
+                <TableCell>{getRoleChip(user.role)}</TableCell>
+                <TableCell sx={{ color: 'text.secondary' }}>{user.department?.name || 'N/A'}</TableCell>
+                <TableCell align="right">
+                  <Tooltip title="Delete User">
+                    <IconButton 
+                      color="error" 
+                      onClick={() => deleteUser(user._id)}
+                      sx={{ bgcolor: 'rgba(239, 68, 68, 0.1)' }}
+                    >
+                      <DeleteOutlined fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
+            {users.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={5} align="center" sx={{ py: 4, color: 'text.secondary' }}>
+                  No users found. Click "Add New User" to create one.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
         </Table>
-      </Card>
-      <Modal show={showModal} onHide={() => setShowModal(false)} centered>
-        <Modal.Header closeButton><Modal.Title>Add New User</Modal.Title></Modal.Header>
-        <Form onSubmit={handleSubmit}><Modal.Body>
-          <Form.Group className="mb-3"><Form.Label>Full Name</Form.Label><Form.Control value={newUser.name} onChange={e => setNewUser({...newUser, name: e.target.value})} required /></Form.Group>
-          <Form.Group className="mb-3"><Form.Label>Email</Form.Label><Form.Control type="email" value={newUser.email} onChange={e => setNewUser({...newUser, email: e.target.value})} required /></Form.Group>
-          <Form.Group className="mb-3"><Form.Label>Password</Form.Label><Form.Control type="password" value={newUser.password} onChange={e => setNewUser({...newUser, password: e.target.value})} required /></Form.Group>
-          <Form.Group className="mb-3"><Form.Label>Role</Form.Label><Form.Select value={newUser.role} onChange={e => setNewUser({...newUser, role: e.target.value})}>
-            <option value="student">Student</option>
-            <option value="faculty">Faculty</option>
-            <option value="admin">Admin</option>
-          </Form.Select></Form.Group>
-          <Form.Group className="mb-3"><Form.Label>Department</Form.Label><Form.Select value={newUser.department} onChange={e => setNewUser({...newUser, department: e.target.value})}>
-            <option value="">Select...</option>
-            {departments.map(dept => <option key={dept._id} value={dept._id}>{dept.name}</option>)}
-          </Form.Select></Form.Group>
-        </Modal.Body><Modal.Footer><Button variant="primary" type="submit">Create User</Button></Modal.Footer></Form>
-      </Modal>
+      </TableContainer>
+
+      <Dialog open={showModal} onClose={() => setShowModal(false)} maxWidth="sm" fullWidth slotProps={{ paper: { sx: { borderRadius: 3 } } }}>
+        <DialogTitle sx={{ fontWeight: 'bold', pb: 1 }}>
+          Add New User
+        </DialogTitle>
+        <Box component="form" onSubmit={handleSubmit}>
+          <DialogContent>
+            <TextField
+              margin="dense"
+              label="Full Name"
+              type="text"
+              fullWidth
+              variant="outlined"
+              value={newUser.name}
+              onChange={e => setNewUser({...newUser, name: e.target.value})}
+              required
+              sx={{ mb: 2 }}
+            />
+            <TextField
+              margin="dense"
+              label="Email Address"
+              type="email"
+              fullWidth
+              variant="outlined"
+              value={newUser.email}
+              onChange={e => setNewUser({...newUser, email: e.target.value})}
+              required
+              sx={{ mb: 2 }}
+            />
+            <TextField
+              margin="dense"
+              label="Password"
+              type="password"
+              fullWidth
+              variant="outlined"
+              value={newUser.password}
+              onChange={e => setNewUser({...newUser, password: e.target.value})}
+              required
+              sx={{ mb: 3 }}
+            />
+            
+            <FormControl fullWidth sx={{ mb: 3 }}>
+              <InputLabel id="role-select-label">Role</InputLabel>
+              <Select
+                labelId="role-select-label"
+                id="role-select"
+                value={newUser.role}
+                label="Role"
+                onChange={e => setNewUser({...newUser, role: e.target.value})}
+              >
+                <MenuItem value="student">Student</MenuItem>
+                <MenuItem value="faculty">Faculty</MenuItem>
+                <MenuItem value="admin">Admin</MenuItem>
+              </Select>
+            </FormControl>
+
+            <FormControl fullWidth>
+              <InputLabel id="department-select-label">Department (Optional for Admin)</InputLabel>
+              <Select
+                labelId="department-select-label"
+                id="department-select"
+                value={newUser.department}
+                label="Department (Optional for Admin)"
+                onChange={e => setNewUser({...newUser, department: e.target.value})}
+              >
+                <MenuItem value=""><em>None</em></MenuItem>
+                {departments.map(dept => (
+                  <MenuItem key={dept._id} value={dept._id}>{dept.name}</MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </DialogContent>
+          <DialogActions sx={{ px: 3, pb: 3 }}>
+            <Button onClick={() => setShowModal(false)} color="inherit" sx={{ textTransform: 'none', fontWeight: 'bold' }}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="contained" sx={{ textTransform: 'none', fontWeight: 'bold', borderRadius: 2 }}>
+              Create User
+            </Button>
+          </DialogActions>
+        </Box>
+      </Dialog>
     </DashboardLayout>
   );
 };

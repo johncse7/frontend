@@ -1,7 +1,26 @@
-import { useState, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import DashboardLayout from '../components/layout/DashboardLayout';
-import { Card, Form, Button, Alert, Row, Col, Spinner } from 'react-bootstrap';
-import { User, Lock, Save, Camera, CheckCircle } from 'lucide-react';
+import { 
+  Box, 
+  Button, 
+  Typography, 
+  Paper, 
+  Grid,
+  TextField,
+  Alert,
+  Avatar,
+  IconButton,
+  CircularProgress,
+  Chip,
+  Divider
+} from '@mui/material';
+import { 
+  SaveOutlined, 
+  PhotoCamera, 
+  CheckCircleOutlined,
+  LockOutlined,
+  PersonOutlined
+} from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
 import API, { uploadImage } from '../services/api';
 
@@ -20,7 +39,7 @@ const Profile = () => {
   const handlePasswordChange = async (e) => {
     e.preventDefault();
     if (passwords.new !== passwords.confirm) {
-      setStatus({ type: 'danger', msg: 'New passwords do not match' });
+      setStatus({ type: 'error', msg: 'New passwords do not match' });
       return;
     }
 
@@ -32,7 +51,7 @@ const Profile = () => {
       setStatus({ type: 'success', msg: 'Password updated successfully' });
       setPasswords({ current: '', new: '', confirm: '' });
     } catch (error) {
-      setStatus({ type: 'danger', msg: error.response?.data?.message || 'Update failed' });
+      setStatus({ type: 'error', msg: error.response?.data?.message || 'Update failed' });
     } finally {
       setLoading(false);
     }
@@ -49,17 +68,12 @@ const Profile = () => {
     setStatus({ type: '', msg: '' });
 
     try {
-      // 1. Upload to Cloudinary using existing route
       const { secure_url } = await uploadImage(formData);
-      
-      // 2. Update user profile with new URL
       const { data } = await API.put('/users/profile', { profilePic: secure_url });
-      
-      // 3. Update local auth state
       updateUser(data);
       setStatus({ type: 'success', msg: 'Profile picture updated successfully!' });
     } catch (error) {
-      setStatus({ type: 'danger', msg: error.response?.data?.message || 'Upload failed' });
+      setStatus({ type: 'error', msg: error.response?.data?.message || 'Upload failed' });
     } finally {
       setUploading(false);
     }
@@ -67,115 +81,141 @@ const Profile = () => {
 
   return (
     <DashboardLayout>
-      <div className="mb-4">
-        <h1 className="h3 mb-0 text-gray-800 fw-bold">My Profile</h1>
-      </div>
+      <Box sx={{ mb: 4 }}>
+        <Typography variant="h4" fontWeight="bold" color="text.primary">
+          My Profile
+        </Typography>
+        <Typography variant="body1" color="text.secondary">
+          Manage your account settings and preferences
+        </Typography>
+      </Box>
 
-      <Row>
-        <Col lg={4}>
-          <Card className="text-center p-4 border-0 shadow-sm mb-4">
-            <div className="position-relative d-inline-block mx-auto mb-3">
-              <div 
-                className="bg-light rounded-circle d-flex align-items-center justify-content-center overflow-hidden border"
-                style={{ width: '120px', height: '120px' }}
+      <Grid container spacing={4}>
+        {/* Left Side: Avatar & Basic Info */}
+        <Grid size={{ xs: 12, md: 4 }}>
+          <Paper elevation={0} sx={{ p: 4, textAlign: 'center', borderRadius: 2, boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)' }}>
+            <Box sx={{ position: 'relative', display: 'inline-block', mb: 3 }}>
+              <Avatar 
+                src={user?.profilePic} 
+                sx={{ width: 140, height: 140, border: '4px solid #e2e8f0', bgcolor: '#f1f5f9' }}
               >
-                {user?.profilePic ? (
-                  <img 
-                    src={user.profilePic} 
-                    alt="Profile" 
-                    className="w-100 h-100 object-fit-cover"
-                  />
-                ) : (
-                  <User size={64} className="text-primary opacity-50" />
-                )}
-              </div>
-              <Button 
-                variant="primary" 
-                size="sm" 
-                className="position-absolute bottom-0 end-0 rounded-circle p-2 shadow"
+                {!user?.profilePic && <PersonOutlined sx={{ fontSize: 80, color: '#94a3b8' }} />}
+              </Avatar>
+              <IconButton
+                color="primary"
+                aria-label="upload picture"
+                component="span"
                 onClick={() => fileInputRef.current.click()}
                 disabled={uploading}
+                sx={{
+                  position: 'absolute',
+                  bottom: 0,
+                  right: 0,
+                  bgcolor: 'white',
+                  boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+                  '&:hover': { bgcolor: '#f8fafc' }
+                }}
               >
-                {uploading ? <Spinner animation="border" size="sm" /> : <Camera size={16} />}
-              </Button>
+                {uploading ? <CircularProgress size={24} /> : <PhotoCamera />}
+              </IconButton>
               <input 
                 type="file" 
                 ref={fileInputRef} 
                 onChange={handleProfilePicChange} 
-                className="d-none" 
+                style={{ display: 'none' }} 
                 accept="image/*"
               />
-            </div>
-            <h4 className="fw-bold mb-1">{user?.name}</h4>
-            <p className="text-muted mb-3">{user?.email}</p>
-            <div className="d-flex justify-content-center gap-2">
-              <span className="badge bg-primary px-3 py-2 text-uppercase">{user?.role}</span>
-            </div>
-          </Card>
-        </Col>
-        
-        <Col lg={8}>
-          <Card className="border-0 shadow-sm">
-            <Card.Header className="bg-white py-3">
-              <h6 className="m-0 font-weight-bold text-primary fw-bold">Account Settings</h6>
-            </Card.Header>
-            <Card.Body>
-              <Form onSubmit={handlePasswordChange}>
-                <h5 className="mb-4 text-dark small fw-bold text-uppercase border-bottom pb-2">Change Password</h5>
-                
-                {status.msg && (
-                  <Alert variant={status.type} className="d-flex align-items-center">
-                    {status.type === 'success' && <CheckCircle className="me-2" size={18} />}
-                    {status.msg}
-                  </Alert>
-                )}
+            </Box>
+            <Typography variant="h5" fontWeight="bold" gutterBottom>
+              {user?.name}
+            </Typography>
+            <Typography variant="body2" color="text.secondary" gutterBottom>
+              {user?.email}
+            </Typography>
+            <Box sx={{ mt: 2 }}>
+              <Chip label={user?.role?.toUpperCase()} color="primary" sx={{ fontWeight: 'bold', letterSpacing: 1 }} />
+            </Box>
+          </Paper>
+        </Grid>
 
-                <Form.Group className="mb-3">
-                  <Form.Label className="small fw-bold">Current Password</Form.Label>
-                  <Form.Control 
-                    type="password" 
-                    value={passwords.current}
-                    onChange={e => setPasswords({...passwords, current: e.target.value})}
-                    required 
+        {/* Right Side: Password Change Form */}
+        <Grid size={{ xs: 12, md: 8 }}>
+          <Paper elevation={0} sx={{ p: 4, borderRadius: 2, boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)', height: '100%' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
+              <LockOutlined color="primary" />
+              <Typography variant="h6" fontWeight="bold">
+                Account Settings
+              </Typography>
+            </Box>
+            <Divider sx={{ mb: 4 }} />
+
+            <Box component="form" onSubmit={handlePasswordChange}>
+              <Typography variant="subtitle2" fontWeight="bold" sx={{ mb: 3, color: 'text.secondary', textTransform: 'uppercase' }}>
+                Change Password
+              </Typography>
+
+              {status.msg && (
+                <Alert 
+                  severity={status.type} 
+                  icon={status.type === 'success' ? <CheckCircleOutlined /> : undefined}
+                  sx={{ mb: 4, borderRadius: 2 }}
+                >
+                  {status.msg}
+                </Alert>
+              )}
+
+              <TextField
+                label="Current Password"
+                type="password"
+                fullWidth
+                variant="outlined"
+                value={passwords.current}
+                onChange={e => setPasswords({...passwords, current: e.target.value})}
+                required
+                sx={{ mb: 3 }}
+              />
+
+              <Grid container spacing={3}>
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <TextField
+                    label="New Password"
+                    type="password"
+                    fullWidth
+                    variant="outlined"
+                    value={passwords.new}
+                    onChange={e => setPasswords({...passwords, new: e.target.value})}
+                    required
                   />
-                </Form.Group>
+                </Grid>
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <TextField
+                    label="Confirm New Password"
+                    type="password"
+                    fullWidth
+                    variant="outlined"
+                    value={passwords.confirm}
+                    onChange={e => setPasswords({...passwords, confirm: e.target.value})}
+                    required
+                  />
+                </Grid>
+              </Grid>
 
-                <Row>
-                  <Col md={6}>
-                    <Form.Group className="mb-3">
-                      <Form.Label className="small fw-bold">New Password</Form.Label>
-                      <Form.Control 
-                        type="password" 
-                        value={passwords.new}
-                        onChange={e => setPasswords({...passwords, new: e.target.value})}
-                        required 
-                      />
-                    </Form.Group>
-                  </Col>
-                  <Col md={6}>
-                    <Form.Group className="mb-3">
-                      <Form.Label className="small fw-bold">Confirm New Password</Form.Label>
-                      <Form.Control 
-                        type="password" 
-                        value={passwords.confirm}
-                        onChange={e => setPasswords({...passwords, confirm: e.target.value})}
-                        required 
-                      />
-                    </Form.Group>
-                  </Col>
-                </Row>
-
-                <div className="text-end mt-3">
-                  <Button variant="primary" type="submit" disabled={loading} className="px-4 d-flex align-items-center gap-2 float-end shadow-sm">
-                    <Save size={18} />
-                    <span>{loading ? 'Saving...' : 'Update Password'}</span>
-                  </Button>
-                </div>
-              </Form>
-            </Card.Body>
-          </Card>
-        </Col>
-      </Row>
+              <Box sx={{ mt: 4, display: 'flex', justifyContent: 'flex-end' }}>
+                <Button 
+                  type="submit" 
+                  variant="contained" 
+                  color="primary"
+                  disabled={loading}
+                  startIcon={!loading && <SaveOutlined />}
+                  sx={{ py: 1.5, px: 4, borderRadius: 2, fontWeight: 'bold', textTransform: 'none' }}
+                >
+                  {loading ? <CircularProgress size={24} color="inherit" /> : 'Update Password'}
+                </Button>
+              </Box>
+            </Box>
+          </Paper>
+        </Grid>
+      </Grid>
     </DashboardLayout>
   );
 };

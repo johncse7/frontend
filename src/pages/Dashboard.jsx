@@ -1,7 +1,22 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import DashboardLayout from '../components/layout/DashboardLayout';
-import { Row, Col, Card } from 'react-bootstrap';
-import { FileText, BookOpen, Users, Building, Upload } from 'lucide-react';
+import { 
+  Box, 
+  Grid, 
+  Card, 
+  CardContent, 
+  Typography, 
+  LinearProgress,
+  Paper,
+  Divider
+} from '@mui/material';
+import { 
+  DescriptionOutlined, 
+  BookOutlined, 
+  PeopleOutlined, 
+  BusinessOutlined, 
+  CloudUploadOutlined 
+} from '@mui/icons-material';
 import API from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
@@ -41,77 +56,113 @@ const Dashboard = () => {
   }, [user]);
 
   const statCards = [
-    { title: 'Total Files', count: stats.files, icon: <FileText size={24} />, color: '#4e73df' },
-    { title: 'Courses', count: stats.courses, icon: <BookOpen size={24} />, color: '#1cc88a' },
-    { title: 'Users', count: stats.users, icon: <Users size={24} />, color: '#36b9cc' },
-    { title: 'Departments', count: stats.departments, icon: <Building size={24} />, color: '#f6c23e' },
+    { title: 'Total Files', count: stats.files, icon: <DescriptionOutlined sx={{ fontSize: 40 }} />, color: '#3b82f6' },
+    { title: 'Courses', count: stats.courses, icon: <BookOutlined sx={{ fontSize: 40 }} />, color: '#10b981' },
+    { title: 'Users', count: stats.users, icon: <PeopleOutlined sx={{ fontSize: 40 }} />, color: '#0ea5e9' },
+    { title: 'Departments', count: stats.departments, icon: <BusinessOutlined sx={{ fontSize: 40 }} />, color: '#f59e0b' },
   ];
 
   return (
     <DashboardLayout>
-      <div className="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 className="h3 mb-0 text-gray-800 fw-bold">Dashboard</h1>
-      </div>
+      <Box sx={{ mb: 4 }}>
+        <Typography variant="h4" fontWeight="bold" color="text.primary">
+          Dashboard
+        </Typography>
+        <Typography variant="body1" color="text.secondary">
+          Overview of your system metrics
+        </Typography>
+      </Box>
 
-      <Row>
+      <Grid container spacing={3} sx={{ mb: 4 }}>
         {statCards.map((stat, index) => (
-          <Col xl={3} md={6} className="mb-4" key={index}>
-            <Card className="h-100 py-2 stat-card" style={{ borderLeftColor: stat.color }}>
-              <Card.Body>
-                <Row className="no-gutters align-items-center">
-                  <Col className="mr-2">
-                    <div className="text-xs font-weight-bold text-uppercase mb-1" style={{ color: stat.color, fontSize: '0.75rem', letterSpacing: '0.1rem' }}>
-                      {stat.title}
-                    </div>
-                    <div className="h5 mb-0 font-weight-bold text-gray-800 fs-4">{stat.count}</div>
-                  </Col>
-                  <Col xs="auto" className="text-gray-300">
-                    {stat.icon}
-                  </Col>
-                </Row>
-              </Card.Body>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }} key={index}>
+            <Card 
+              elevation={0} 
+              sx={{ 
+                borderLeft: `4px solid ${stat.color}`,
+                boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)',
+                borderRadius: 2,
+                height: '100%'
+              }}
+            >
+              <CardContent sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', p: 3 }}>
+                <Box>
+                  <Typography variant="overline" fontWeight="bold" sx={{ color: stat.color, letterSpacing: 1 }}>
+                    {stat.title}
+                  </Typography>
+                  <Typography variant="h4" fontWeight="bold" color="text.primary">
+                    {stat.count}
+                  </Typography>
+                </Box>
+                <Box sx={{ color: 'rgba(0,0,0,0.1)' }}>
+                  {React.cloneElement(stat.icon, { sx: { fontSize: 48, color: stat.color, opacity: 0.8 } })}
+                </Box>
+              </CardContent>
             </Card>
-          </Col>
+          </Grid>
         ))}
-      </Row>
+      </Grid>
 
-      <Row className="mt-4">
-        <Col lg={8}>
-          <Card className="mb-4">
-            <Card.Header className="bg-white py-3">
-              <h6 className="m-0 font-weight-bold text-primary fw-bold">Recent Uploads</h6>
-            </Card.Header>
-            <Card.Body>
-              <div className="text-center py-5 text-muted">
-                <Upload size={48} className="mb-3 opacity-25" />
-                <p>Welcome to Course File Management System!</p>
-                <small>Use the navigation menu to manage files and courses.</small>
-              </div>
-            </Card.Body>
-          </Card>
-        </Col>
-        <Col lg={4}>
-          <Card>
-            <Card.Header className="bg-white py-3">
-              <h6 className="m-0 font-weight-bold text-primary fw-bold">System Status</h6>
-            </Card.Header>
-            <Card.Body>
-              <div className="mb-3">
-                <div className="small font-weight-bold mb-1">Server Status <span className="float-end text-success">Online</span></div>
-                <div className="progress" style={{ height: '8px' }}>
-                  <div className="progress-bar bg-success w-100" role="progressbar"></div>
-                </div>
-              </div>
-              <div>
-                <div className="small font-weight-bold mb-1">Storage <span className="float-end text-primary">Healthy</span></div>
-                <div className="progress" style={{ height: '8px' }}>
-                  <div className="progress-bar bg-primary" role="progressbar" style={{ width: '45%' }}></div>
-                </div>
-              </div>
-            </Card.Body>
-          </Card>
-        </Col>
-      </Row>
+      <Grid container spacing={3}>
+        <Grid size={{ xs: 12, lg: 8 }}>
+          <Paper 
+            elevation={0} 
+            sx={{ 
+              borderRadius: 2, 
+              boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)',
+              height: '100%'
+            }}
+          >
+            <Box sx={{ px: 3, py: 2, borderBottom: '1px solid #e2e8f0' }}>
+              <Typography variant="h6" fontWeight="bold" color="primary.main">
+                Recent Uploads
+              </Typography>
+            </Box>
+            <Box sx={{ p: 6, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', color: 'text.secondary' }}>
+              <CloudUploadOutlined sx={{ fontSize: 64, color: '#cbd5e1', mb: 2 }} />
+              <Typography variant="h6" color="text.primary" gutterBottom>
+                Welcome to Course File Management System!
+              </Typography>
+              <Typography variant="body2">
+                Use the navigation menu to manage files and courses.
+              </Typography>
+            </Box>
+          </Paper>
+        </Grid>
+        
+        <Grid size={{ xs: 12, lg: 4 }}>
+          <Paper 
+            elevation={0} 
+            sx={{ 
+              borderRadius: 2, 
+              boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)',
+              height: '100%'
+            }}
+          >
+            <Box sx={{ px: 3, py: 2, borderBottom: '1px solid #e2e8f0' }}>
+              <Typography variant="h6" fontWeight="bold" color="primary.main">
+                System Status
+              </Typography>
+            </Box>
+            <Box sx={{ p: 3 }}>
+              <Box sx={{ mb: 4 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                  <Typography variant="body2" fontWeight="bold">Server Status</Typography>
+                  <Typography variant="body2" fontWeight="bold" color="success.main">Online</Typography>
+                </Box>
+                <LinearProgress variant="determinate" value={100} color="success" sx={{ height: 8, borderRadius: 4 }} />
+              </Box>
+              <Box>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                  <Typography variant="body2" fontWeight="bold">Storage</Typography>
+                  <Typography variant="body2" fontWeight="bold" color="primary.main">Healthy (45%)</Typography>
+                </Box>
+                <LinearProgress variant="determinate" value={45} color="primary" sx={{ height: 8, borderRadius: 4 }} />
+              </Box>
+            </Box>
+          </Paper>
+        </Grid>
+      </Grid>
     </DashboardLayout>
   );
 };

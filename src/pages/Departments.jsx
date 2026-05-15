@@ -1,7 +1,25 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import DashboardLayout from '../components/layout/DashboardLayout';
-import { Card, Button, Form, Table, Modal } from 'react-bootstrap';
-import { Plus, Edit2, Trash2 } from 'lucide-react';
+import { 
+  Box, 
+  Button, 
+  Typography, 
+  Paper, 
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableContainer, 
+  TableHead, 
+  TableRow,
+  IconButton,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  Tooltip
+} from '@mui/material';
+import { Add, EditOutlined, DeleteOutlined } from '@mui/icons-material';
 import API from '../services/api';
 
 const Departments = () => {
@@ -26,51 +44,140 @@ const Departments = () => {
       else await API.post('/departments', currentDept);
       setShowModal(false);
       fetchDepartments();
-    } catch (error) { alert(error.response?.data?.message || 'Action failed'); }
+    } catch (error) { 
+      alert(error.response?.data?.message || 'Action failed'); 
+    }
   };
 
   return (
     <DashboardLayout>
-      <div className="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 className="h3 mb-0 text-gray-800 fw-bold">Departments</h1>
-        <Button variant="primary" onClick={() => { setIsEdit(false); setCurrentDept({ name: '', code: '', description: '' }); setShowModal(true); }} className="d-flex align-items-center gap-2 shadow-sm">
-          <Plus size={18} />
-          <span>Add Department</span>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
+        <Box>
+          <Typography variant="h4" fontWeight="bold" color="text.primary">
+            Departments
+          </Typography>
+          <Typography variant="body1" color="text.secondary">
+            Manage academic departments and codes
+          </Typography>
+        </Box>
+        <Button 
+          variant="contained" 
+          color="primary" 
+          startIcon={<Add />}
+          onClick={() => { setIsEdit(false); setCurrentDept({ name: '', code: '', description: '' }); setShowModal(true); }}
+          sx={{ borderRadius: 2, textTransform: 'none', px: 3 }}
+        >
+          Add Department
         </Button>
-      </div>
-      <Card className="shadow-sm border-0">
-        <Table hover className="align-middle mb-0">
-          <thead className="bg-light">
-            <tr>
-              <th className="px-4 py-3">Department Name</th>
-              <th>Code</th>
-              <th className="text-end px-4">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {departments.map(dept => (
-              <tr key={dept._id}>
-                <td className="px-4 fw-bold">{dept.name}</td>
-                <td>{dept.code}</td>
-                <td className="text-end px-4">
-                  <div className="d-flex justify-content-end gap-2">
-                    <Button variant="light" size="sm" onClick={() => { setCurrentDept(dept); setIsEdit(true); setShowModal(true); }}><Edit2 size={16} /></Button>
-                    <Button variant="light" size="sm" className="text-danger" onClick={async () => { if(window.confirm('Delete?')) { await API.delete(`/departments/${dept._id}`); fetchDepartments(); } }}><Trash2 size={16} /></Button>
-                  </div>
-                </td>
-              </tr>
+      </Box>
+
+      <TableContainer component={Paper} elevation={0} sx={{ borderRadius: 2, boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)' }}>
+        <Table sx={{ minWidth: 650 }} aria-label="departments table">
+          <TableHead sx={{ bgcolor: '#f8fafc' }}>
+            <TableRow>
+              <TableCell sx={{ fontWeight: 'bold', color: '#475569' }}>Department Name</TableCell>
+              <TableCell sx={{ fontWeight: 'bold', color: '#475569' }}>Code</TableCell>
+              <TableCell align="right" sx={{ fontWeight: 'bold', color: '#475569' }}>Actions</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {departments.map((dept) => (
+              <TableRow
+                key={dept._id}
+                sx={{ '&:last-child td, &:last-child th': { border: 0 }, '&:hover': { bgcolor: '#f8fafc' } }}
+              >
+                <TableCell component="th" scope="row" sx={{ fontWeight: 'medium' }}>
+                  {dept.name}
+                </TableCell>
+                <TableCell>
+                  <Box sx={{ bgcolor: '#e2e8f0', color: '#475569', px: 1, py: 0.5, borderRadius: 1, display: 'inline-block', fontSize: '0.875rem', fontWeight: 'bold' }}>
+                    {dept.code}
+                  </Box>
+                </TableCell>
+                <TableCell align="right">
+                  <Tooltip title="Edit Department">
+                    <IconButton 
+                      color="primary" 
+                      onClick={() => { setCurrentDept(dept); setIsEdit(true); setShowModal(true); }}
+                      sx={{ mr: 1, bgcolor: 'rgba(14, 165, 233, 0.1)' }}
+                    >
+                      <EditOutlined fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                  <Tooltip title="Delete Department">
+                    <IconButton 
+                      color="error" 
+                      onClick={async () => { if(window.confirm('Are you sure you want to delete this department?')) { await API.delete(`/departments/${dept._id}`); fetchDepartments(); } }}
+                      sx={{ bgcolor: 'rgba(239, 68, 68, 0.1)' }}
+                    >
+                      <DeleteOutlined fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
+            {departments.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={3} align="center" sx={{ py: 4, color: 'text.secondary' }}>
+                  No departments found. Click "Add Department" to create one.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
         </Table>
-      </Card>
-      <Modal show={showModal} onHide={() => setShowModal(false)} centered>
-        <Modal.Header closeButton><Modal.Title>{isEdit ? 'Edit' : 'Add'} Department</Modal.Title></Modal.Header>
-        <Form onSubmit={handleSubmit}><Modal.Body>
-          <Form.Group className="mb-3"><Form.Label>Name</Form.Label><Form.Control value={currentDept.name} onChange={e => setCurrentDept({...currentDept, name: e.target.value})} required /></Form.Group>
-          <Form.Group className="mb-3"><Form.Label>Code</Form.Label><Form.Control value={currentDept.code} onChange={e => setCurrentDept({...currentDept, code: e.target.value})} required /></Form.Group>
-          <Form.Group className="mb-3"><Form.Label>Description</Form.Label><Form.Control as="textarea" value={currentDept.description} onChange={e => setCurrentDept({...currentDept, description: e.target.value})} /></Form.Group>
-        </Modal.Body><Modal.Footer><Button variant="primary" type="submit">Save</Button></Modal.Footer></Form>
-      </Modal>
+      </TableContainer>
+
+      <Dialog open={showModal} onClose={() => setShowModal(false)} maxWidth="sm" fullWidth slotProps={{ paper: { sx: { borderRadius: 3 } } }}>
+        <DialogTitle sx={{ fontWeight: 'bold', pb: 1 }}>
+          {isEdit ? 'Edit Department' : 'Add New Department'}
+        </DialogTitle>
+        <Box component="form" onSubmit={handleSubmit}>
+          <DialogContent>
+            <TextField
+              margin="dense"
+              label="Department Name"
+              type="text"
+              fullWidth
+              variant="outlined"
+              value={currentDept.name}
+              onChange={e => setCurrentDept({...currentDept, name: e.target.value})}
+              required
+              sx={{ mb: 2 }}
+            />
+            <TextField
+              margin="dense"
+              label="Department Code"
+              type="text"
+              fullWidth
+              variant="outlined"
+              value={currentDept.code}
+              onChange={e => setCurrentDept({...currentDept, code: e.target.value})}
+              required
+              sx={{ mb: 2 }}
+              helperText="E.g., CSE, ECE, MECH"
+            />
+            <TextField
+              margin="dense"
+              label="Description"
+              type="text"
+              fullWidth
+              variant="outlined"
+              multiline
+              rows={3}
+              value={currentDept.description}
+              onChange={e => setCurrentDept({...currentDept, description: e.target.value})}
+            />
+          </DialogContent>
+          <DialogActions sx={{ px: 3, pb: 3 }}>
+            <Button onClick={() => setShowModal(false)} color="inherit" sx={{ textTransform: 'none', fontWeight: 'bold' }}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="contained" sx={{ textTransform: 'none', fontWeight: 'bold', borderRadius: 2 }}>
+              {isEdit ? 'Save Changes' : 'Create Department'}
+            </Button>
+          </DialogActions>
+        </Box>
+      </Dialog>
     </DashboardLayout>
   );
 };

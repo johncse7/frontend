@@ -1,15 +1,37 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DashboardLayout from '../components/layout/DashboardLayout';
-import { Row, Col, Card, Button, Form, Table, Modal, Badge } from 'react-bootstrap';
-import { Plus, Edit2, Trash2, BookOpen } from 'lucide-react';
+import { 
+  Box, 
+  Button, 
+  Typography, 
+  Paper, 
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableContainer, 
+  TableHead, 
+  TableRow,
+  IconButton,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  Tooltip,
+  Chip,
+  MenuItem,
+  Select,
+  InputLabel,
+  FormControl
+} from '@mui/material';
+import { Add, EditOutlined, DeleteOutlined, MenuBookOutlined } from '@mui/icons-material';
 import API from '../services/api';
 
 const Courses = () => {
   const navigate = useNavigate();
   const [courses, setCourses] = useState([]);
   const [departments, setDepartments] = useState([]);
-  const [faculty, setFaculty] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [currentCourse, setCurrentCourse] = useState({ title: '', code: '', department: '', semester: 1, faculty: [] });
   const [isEdit, setIsEdit] = useState(false);
@@ -17,34 +39,20 @@ const Courses = () => {
   useEffect(() => {
     fetchCourses();
     fetchDepartments();
-    fetchFaculty();
   }, []);
 
   const fetchCourses = async () => {
     try {
       const { data } = await API.get('/courses');
       setCourses(data);
-    } catch (error) {
-      console.error(error);
-    }
+    } catch (error) { console.error(error); }
   };
 
   const fetchDepartments = async () => {
     try {
       const { data } = await API.get('/departments');
       setDepartments(data);
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  const fetchFaculty = async () => {
-    try {
-      const { data } = await API.get('/users/faculty');
-      setFaculty(data);
-    } catch (error) {
-      console.error(error);
-    }
+    } catch (error) { console.error(error); }
   };
 
   const handleSubmit = async (e) => {
@@ -75,7 +83,7 @@ const Courses = () => {
   };
 
   const handleDelete = async (id) => {
-    if (window.confirm('Delete this course?')) {
+    if (window.confirm('Are you sure you want to delete this course?')) {
       try {
         await API.delete(`/courses/${id}`);
         fetchCourses();
@@ -87,111 +95,163 @@ const Courses = () => {
 
   return (
     <DashboardLayout>
-      <div className="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 className="h3 mb-0 text-gray-800 fw-bold">Course Management</h1>
-        <Button variant="primary" onClick={() => { resetForm(); setShowModal(true); }} className="d-flex align-items-center gap-2 shadow-sm">
-          <Plus size={18} />
-          <span>Add New Course</span>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
+        <Box>
+          <Typography variant="h4" fontWeight="bold" color="text.primary">
+            Course Management
+          </Typography>
+          <Typography variant="body1" color="text.secondary">
+            Manage academic courses and syllabus files
+          </Typography>
+        </Box>
+        <Button 
+          variant="contained" 
+          color="primary" 
+          startIcon={<Add />}
+          onClick={() => { resetForm(); setShowModal(true); }}
+          sx={{ borderRadius: 2, textTransform: 'none', px: 3 }}
+        >
+          Add New Course
         </Button>
-      </div>
+      </Box>
 
-      <Card className="shadow-sm border-0 overflow-hidden">
-        <div className="table-responsive">
-          <Table hover className="align-middle mb-0">
-            <thead className="bg-light">
-              <tr>
-                <th className="px-4 py-3">Course Title</th>
-                <th>Code</th>
-                <th>Department</th>
-                <th>Semester</th>
-                <th className="text-end px-4">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {courses.map((course) => (
-                <tr key={course._id}>
-                  <td className="px-4 fw-bold">{course.title}</td>
-                  <td><Badge bg="secondary">{course.code}</Badge></td>
-                  <td>{course.department?.name || 'N/A'}</td>
-                  <td>Sem {course.semester}</td>
-                  <td className="text-end px-4">
-                    <div className="d-flex justify-content-end gap-2">
-                      <Button variant="light" size="sm" onClick={() => navigate(`/courses/${course._id}`)} title="Open Course File">
-                        <BookOpen size={16} className="text-primary" />
-                      </Button>
-                      <Button variant="light" size="sm" onClick={() => handleEdit(course)}>
-                        <Edit2 size={16} />
-                      </Button>
-                      <Button variant="light" size="sm" className="text-danger" onClick={() => handleDelete(course._id)}>
-                        <Trash2 size={16} />
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        </div>
-      </Card>
-
-      <Modal show={showModal} onHide={() => setShowModal(false)} centered>
-        <Modal.Header closeButton>
-          <Modal.Title className="fw-bold">{isEdit ? 'Edit Course' : 'Add New Course'}</Modal.Title>
-        </Modal.Header>
-        <Form onSubmit={handleSubmit}>
-          <Modal.Body>
-            <Form.Group className="mb-3" controlId="title">
-              <Form.Label>Course Title</Form.Label>
-              <Form.Control 
-                type="text" 
-                value={currentCourse.title}
-                onChange={(e) => setCurrentCourse({ ...currentCourse, title: e.target.value })}
-                required 
-              />
-            </Form.Group>
-            <Form.Group className="mb-3" controlId="code">
-              <Form.Label>Course Code</Form.Label>
-              <Form.Control 
-                type="text" 
-                value={currentCourse.code}
-                onChange={(e) => setCurrentCourse({ ...currentCourse, code: e.target.value })}
-                required 
-              />
-            </Form.Group>
-            <Form.Group className="mb-3" controlId="department">
-              <Form.Label>Department</Form.Label>
-              <Form.Select 
-                value={currentCourse.department}
-                onChange={(e) => setCurrentCourse({ ...currentCourse, department: e.target.value })}
-                required
+      <TableContainer component={Paper} elevation={0} sx={{ borderRadius: 2, boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)' }}>
+        <Table sx={{ minWidth: 650 }} aria-label="courses table">
+          <TableHead sx={{ bgcolor: '#f8fafc' }}>
+            <TableRow>
+              <TableCell sx={{ fontWeight: 'bold', color: '#475569' }}>Course Title</TableCell>
+              <TableCell sx={{ fontWeight: 'bold', color: '#475569' }}>Code</TableCell>
+              <TableCell sx={{ fontWeight: 'bold', color: '#475569' }}>Department</TableCell>
+              <TableCell sx={{ fontWeight: 'bold', color: '#475569' }}>Semester</TableCell>
+              <TableCell align="right" sx={{ fontWeight: 'bold', color: '#475569' }}>Actions</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {courses.map((course) => (
+              <TableRow
+                key={course._id}
+                sx={{ '&:last-child td, &:last-child th': { border: 0 }, '&:hover': { bgcolor: '#f8fafc' } }}
               >
-                <option value="">Select...</option>
+                <TableCell component="th" scope="row" sx={{ fontWeight: 'bold' }}>
+                  {course.title}
+                </TableCell>
+                <TableCell>
+                  <Chip label={course.code} size="small" sx={{ bgcolor: '#e2e8f0', color: '#334155', fontWeight: 'bold', borderRadius: 1 }} />
+                </TableCell>
+                <TableCell sx={{ color: 'text.secondary' }}>{course.department?.name || 'N/A'}</TableCell>
+                <TableCell sx={{ color: 'text.secondary' }}>Sem {course.semester}</TableCell>
+                <TableCell align="right">
+                  <Tooltip title="Open Course File">
+                    <IconButton 
+                      color="primary" 
+                      onClick={() => navigate(`/courses/${course._id}`)}
+                      sx={{ mr: 1, bgcolor: 'rgba(14, 165, 233, 0.1)' }}
+                    >
+                      <MenuBookOutlined fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                  <Tooltip title="Edit Course">
+                    <IconButton 
+                      color="primary" 
+                      onClick={() => handleEdit(course)}
+                      sx={{ mr: 1, bgcolor: 'rgba(14, 165, 233, 0.1)' }}
+                    >
+                      <EditOutlined fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                  <Tooltip title="Delete Course">
+                    <IconButton 
+                      color="error" 
+                      onClick={() => handleDelete(course._id)}
+                      sx={{ bgcolor: 'rgba(239, 68, 68, 0.1)' }}
+                    >
+                      <DeleteOutlined fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                </TableCell>
+              </TableRow>
+            ))}
+            {courses.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={5} align="center" sx={{ py: 4, color: 'text.secondary' }}>
+                  No courses found. Click "Add New Course" to create one.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </TableContainer>
+
+      <Dialog open={showModal} onClose={() => setShowModal(false)} maxWidth="sm" fullWidth slotProps={{ paper: { sx: { borderRadius: 3 } } }}>
+        <DialogTitle sx={{ fontWeight: 'bold', pb: 1 }}>
+          {isEdit ? 'Edit Course' : 'Add New Course'}
+        </DialogTitle>
+        <Box component="form" onSubmit={handleSubmit}>
+          <DialogContent>
+            <TextField
+              margin="dense"
+              label="Course Title"
+              type="text"
+              fullWidth
+              variant="outlined"
+              value={currentCourse.title}
+              onChange={e => setCurrentCourse({...currentCourse, title: e.target.value})}
+              required
+              sx={{ mb: 2 }}
+            />
+            <TextField
+              margin="dense"
+              label="Course Code"
+              type="text"
+              fullWidth
+              variant="outlined"
+              value={currentCourse.code}
+              onChange={e => setCurrentCourse({...currentCourse, code: e.target.value})}
+              required
+              sx={{ mb: 3 }}
+            />
+            
+            <FormControl fullWidth sx={{ mb: 3 }} required>
+              <InputLabel id="department-select-label">Department</InputLabel>
+              <Select
+                labelId="department-select-label"
+                id="department-select"
+                value={currentCourse.department}
+                label="Department"
+                onChange={e => setCurrentCourse({...currentCourse, department: e.target.value})}
+              >
+                <MenuItem value=""><em>None</em></MenuItem>
                 {departments.map(dept => (
-                  <option key={dept._id} value={dept._id}>{dept.name}</option>
+                  <MenuItem key={dept._id} value={dept._id}>{dept.name}</MenuItem>
                 ))}
-              </Form.Select>
-            </Form.Group>
-            <Form.Group className="mb-3" controlId="semester">
-              <Form.Label>Semester</Form.Label>
-              <Form.Select 
+              </Select>
+            </FormControl>
+
+            <FormControl fullWidth required>
+              <InputLabel id="semester-select-label">Semester</InputLabel>
+              <Select
+                labelId="semester-select-label"
+                id="semester-select"
                 value={currentCourse.semester}
-                onChange={(e) => setCurrentCourse({ ...currentCourse, semester: parseInt(e.target.value) })}
-                required
+                label="Semester"
+                onChange={e => setCurrentCourse({...currentCourse, semester: parseInt(e.target.value)})}
               >
                 {[1, 2, 3, 4, 5, 6, 7, 8].map(sem => (
-                  <option key={sem} value={sem}>Semester {sem}</option>
+                  <MenuItem key={sem} value={sem}>Semester {sem}</MenuItem>
                 ))}
-              </Form.Select>
-            </Form.Group>
-          </Modal.Body>
-          <Modal.Footer className="border-0">
-            <Button variant="light" onClick={() => setShowModal(false)}>Cancel</Button>
-            <Button variant="primary" type="submit">
+              </Select>
+            </FormControl>
+          </DialogContent>
+          <DialogActions sx={{ px: 3, pb: 3 }}>
+            <Button onClick={() => setShowModal(false)} color="inherit" sx={{ textTransform: 'none', fontWeight: 'bold' }}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="contained" sx={{ textTransform: 'none', fontWeight: 'bold', borderRadius: 2 }}>
               {isEdit ? 'Update Course' : 'Create Course'}
             </Button>
-          </Modal.Footer>
-        </Form>
-      </Modal>
+          </DialogActions>
+        </Box>
+      </Dialog>
     </DashboardLayout>
   );
 };

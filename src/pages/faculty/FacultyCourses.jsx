@@ -1,8 +1,23 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DashboardLayout from '../../components/layout/DashboardLayout';
-import { Card, Row, Col, Badge, Button } from 'react-bootstrap';
-import { BookOpen, ArrowRight, UploadCloud } from 'lucide-react';
+import { 
+  Box, 
+  Grid, 
+  Card, 
+  CardContent, 
+  CardActions,
+  Typography, 
+  Button,
+  Chip,
+  CircularProgress
+} from '@mui/material';
+import { 
+  BookOutlined, 
+  CloudUploadOutlined, 
+  ArrowForwardOutlined,
+  RemoveRedEyeOutlined
+} from '@mui/icons-material';
 import API from '../../services/api';
 
 const FacultyCourses = () => {
@@ -27,100 +42,120 @@ const FacultyCourses = () => {
 
   return (
     <DashboardLayout>
-      <div className="mb-4 d-flex justify-content-between align-items-center">
-        <div>
-          <h1 className="h3 mb-1 text-gray-800 fw-bold">My Assigned Courses</h1>
-          <p className="text-muted mb-0">Select a course to view or upload content.</p>
-        </div>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4, flexWrap: 'wrap', gap: 2 }}>
+        <Box>
+          <Typography variant="h4" fontWeight="bold" color="text.primary">
+            My Assigned Courses
+          </Typography>
+          <Typography variant="body1" color="text.secondary">
+            Select a course to view or upload content.
+          </Typography>
+        </Box>
         <Button 
-          variant="primary" 
+          variant="contained" 
+          color="primary" 
+          startIcon={<CloudUploadOutlined />}
           onClick={() => navigate('/faculty/upload')}
-          className="d-flex align-items-center gap-2 shadow-sm"
+          sx={{ borderRadius: 2, textTransform: 'none', px: 3, py: 1 }}
         >
-          <UploadCloud size={18} />
-          <span className="d-none d-md-inline">Upload New Content</span>
+          Upload New Content
         </Button>
-      </div>
+      </Box>
 
       {loading ? (
-        <div className="text-center p-5">
-          <div className="spinner-border text-primary" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
-        </div>
+        <Box sx={{ display: 'flex', justifyContent: 'center', p: 8 }}>
+          <CircularProgress />
+        </Box>
       ) : courses.length === 0 ? (
-        <Card className="text-center p-5 border-0 shadow-sm rounded-3">
-          <Card.Body>
-            <div className="bg-light rounded-circle d-inline-flex p-4 mb-3">
-              <BookOpen size={48} className="text-muted" />
-            </div>
-            <h4 className="fw-bold mb-2">No Courses Assigned</h4>
-            <p className="text-muted mb-0">
-              You haven't been assigned to any courses yet. Please contact the administrator.
-            </p>
-          </Card.Body>
+        <Card elevation={0} sx={{ textAlign: 'center', p: 8, borderRadius: 2, border: '1px dashed #cbd5e1' }}>
+          <Box sx={{ bgcolor: '#f1f5f9', borderRadius: '50%', display: 'inline-flex', p: 3, mb: 3 }}>
+            <BookOutlined sx={{ fontSize: 64, color: '#94a3b8' }} />
+          </Box>
+          <Typography variant="h5" fontWeight="bold" gutterBottom>
+            No Courses Assigned
+          </Typography>
+          <Typography color="text.secondary">
+            You haven't been assigned to any courses yet. Please contact the administrator.
+          </Typography>
         </Card>
       ) : (
-        <Row>
+        <Grid container spacing={3}>
           {courses.map(course => (
-            <Col lg={4} md={6} className="mb-4" key={course._id}>
-              <Card className="h-100 border-0 shadow-sm rounded-3 hover-lift">
-                <Card.Body className="p-4 d-flex flex-column">
-                  <div className="d-flex justify-content-between align-items-start mb-3">
-                    <div className="bg-primary bg-opacity-10 text-primary p-3 rounded-3">
-                      <BookOpen size={24} />
-                    </div>
-                    <Badge bg="secondary" className="px-2 py-1 fs-6 tracking-wider">
-                      {course.code}
-                    </Badge>
-                  </div>
+            <Grid size={{ xs: 12, sm: 6, md: 4 }} key={course._id}>
+              <Card 
+                elevation={0}
+                sx={{ 
+                  height: '100%', 
+                  display: 'flex', 
+                  flexDirection: 'column',
+                  borderRadius: 3,
+                  boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)',
+                  transition: 'transform 0.2s, box-shadow 0.2s',
+                  '&:hover': {
+                    transform: 'translateY(-4px)',
+                    boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+                  }
+                }}
+              >
+                <CardContent sx={{ flexGrow: 1, p: 3 }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 3 }}>
+                    <Box sx={{ bgcolor: 'rgba(59, 130, 246, 0.1)', p: 1.5, borderRadius: 2 }}>
+                      <BookOutlined sx={{ color: '#3b82f6', fontSize: 28 }} />
+                    </Box>
+                    <Chip 
+                      label={course.code} 
+                      size="small" 
+                      sx={{ bgcolor: '#f1f5f9', fontWeight: 'bold', color: '#475569', letterSpacing: 1 }} 
+                    />
+                  </Box>
                   
-                  <h5 className="fw-bold text-dark mb-2 line-clamp-2" style={{ height: '48px' }}>
+                  <Typography 
+                    variant="h6" 
+                    fontWeight="bold" 
+                    sx={{ 
+                      mb: 1, 
+                      display: '-webkit-box', 
+                      WebkitLineClamp: 2, 
+                      WebkitBoxOrient: 'vertical', 
+                      overflow: 'hidden',
+                      height: 56
+                    }}
+                  >
                     {course.title}
-                  </h5>
+                  </Typography>
                   
-                  <p className="text-muted small mb-4">
+                  <Typography variant="body2" color="text.secondary">
                     Semester {course.semester} • {course.department?.name || 'Department N/A'}
-                  </p>
-                  
-                  <div className="mt-auto pt-3 border-top d-flex gap-2">
-                    <Button 
-                      variant="light" 
-                      className="w-50 text-primary fw-bold hover-bg-primary hover-text-white transition-all"
-                      onClick={() => navigate(`/courses/${course._id}`)}
-                    >
-                      View Details
-                    </Button>
-                    <Button 
-                      variant="primary" 
-                      className="w-50 d-flex align-items-center justify-content-center gap-2"
-                      onClick={() => navigate('/faculty/upload', { state: { selectedCourseId: course._id } })}
-                    >
-                      Upload <ArrowRight size={16} />
-                    </Button>
-                  </div>
-                </Card.Body>
+                  </Typography>
+                </CardContent>
+                
+                <CardActions sx={{ p: 2, pt: 0, borderTop: '1px solid #f1f5f9', display: 'flex', gap: 1 }}>
+                  <Button 
+                    variant="text" 
+                    color="primary" 
+                    fullWidth 
+                    startIcon={<RemoveRedEyeOutlined />}
+                    onClick={() => navigate(`/courses/${course._id}`)}
+                    sx={{ textTransform: 'none', fontWeight: 'bold' }}
+                  >
+                    Details
+                  </Button>
+                  <Button 
+                    variant="contained" 
+                    color="primary" 
+                    fullWidth 
+                    endIcon={<ArrowForwardOutlined />}
+                    onClick={() => navigate('/faculty/upload', { state: { selectedCourseId: course._id } })}
+                    sx={{ textTransform: 'none', fontWeight: 'bold', borderRadius: 2 }}
+                  >
+                    Upload
+                  </Button>
+                </CardActions>
               </Card>
-            </Col>
+            </Grid>
           ))}
-        </Row>
+        </Grid>
       )}
-
-      <style>{`
-        .hover-lift {
-          transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        .hover-lift:hover {
-          transform: translateY(-5px);
-          box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
-        }
-        .line-clamp-2 {
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          -webkit-box-orient: vertical;  
-          overflow: hidden;
-        }
-      `}</style>
     </DashboardLayout>
   );
 };

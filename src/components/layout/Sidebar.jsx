@@ -1,52 +1,127 @@
+import React from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, FileText, BookOpen, Users, Building, LogOut, UploadCloud, FolderOpen } from 'lucide-react';
+import { NavLink, useLocation } from 'react-router-dom';
+import { 
+  Box, 
+  List, 
+  ListItem, 
+  ListItemButton, 
+  ListItemIcon, 
+  ListItemText, 
+  Typography, 
+  Divider 
+} from '@mui/material';
+import { 
+  DashboardOutlined, 
+  BookOutlined, 
+  CloudUploadOutlined, 
+  FolderOpenOutlined, 
+  DescriptionOutlined, 
+  BusinessOutlined, 
+  PeopleOutlined, 
+  LogoutOutlined,
+  SchoolOutlined
+} from '@mui/icons-material';
 
 const Sidebar = () => {
   const { user, logout } = useAuth();
+  const location = useLocation();
 
   const menuItems = [
-    { name: 'Dashboard', path: '/dashboard', icon: <LayoutDashboard size={20} />, roles: ['admin', 'student'] },
-    { name: 'Faculty Dashboard', path: '/faculty/dashboard', icon: <LayoutDashboard size={20} />, roles: ['faculty'] },
-    { name: 'My Courses', path: '/faculty/courses', icon: <BookOpen size={20} />, roles: ['faculty'] },
-    { name: 'Upload Content', path: '/faculty/upload', icon: <UploadCloud size={20} />, roles: ['faculty'] },
-    { name: 'My Uploads', path: '/faculty/my-uploads', icon: <FolderOpen size={20} />, roles: ['faculty'] },
-    { name: 'Files', path: '/files', icon: <FileText size={20} />, roles: ['admin', 'student'] },
-    { name: 'Courses', path: '/courses', icon: <BookOpen size={20} />, roles: ['admin'] },
-    { name: 'Departments', path: '/departments', icon: <Building size={20} />, roles: ['admin'] },
-    { name: 'Users', path: '/users', icon: <Users size={20} />, roles: ['admin'] },
+    { name: 'Dashboard', path: '/dashboard', icon: <DashboardOutlined />, roles: ['admin', 'student'] },
+    { name: 'Faculty Dashboard', path: '/faculty/dashboard', icon: <DashboardOutlined />, roles: ['faculty'] },
+    { name: 'My Courses', path: '/faculty/courses', icon: <BookOutlined />, roles: ['faculty'] },
+    { name: 'Upload Content', path: '/faculty/upload', icon: <CloudUploadOutlined />, roles: ['faculty'] },
+    { name: 'My Uploads', path: '/faculty/my-uploads', icon: <FolderOpenOutlined />, roles: ['faculty'] },
+    { name: 'Files', path: '/files', icon: <DescriptionOutlined />, roles: ['admin', 'student'] },
+    { name: 'Courses', path: '/courses', icon: <BookOutlined />, roles: ['admin'] },
+    { name: 'Departments', path: '/departments', icon: <BusinessOutlined />, roles: ['admin'] },
+    { name: 'Users', path: '/users', icon: <PeopleOutlined />, roles: ['admin'] },
   ];
 
-
   return (
-    <div className="sidebar d-flex flex-column p-3 h-100">
-      <div className="text-center mb-4 mt-2">
-        <h4 className="fw-bold text-white mb-0">CFM System</h4>
-        <small className="text-white-50">{user?.role.toUpperCase()}</small>
-      </div>
-      <hr className="bg-white opacity-25" />
-      <ul className="nav nav-pills flex-column mb-auto">
-        {menuItems.filter(item => item.roles.includes(user?.role)).map((item, index) => (
-          <li className="nav-item mb-1" key={index}>
-            <NavLink to={item.path} className="nav-link d-flex align-items-center gap-3">
-              {item.icon}
-              <span>{item.name}</span>
-            </NavLink>
-          </li>
-        ))}
-      </ul>
-      <hr className="bg-white opacity-25" />
-      <div className="px-3 pb-3">
-        <button 
-          onClick={logout}
-          className="btn btn-link nav-link d-flex align-items-center gap-3 w-100 text-start p-0"
-          style={{ textDecoration: 'none' }}
-        >
-          <LogOut size={20} />
-          <span>Logout</span>
-        </button>
-      </div>
-    </div>
+    <Box 
+      sx={{ 
+        width: 260, 
+        height: '100vh', 
+        bgcolor: '#1e293b', 
+        color: 'white',
+        display: 'flex',
+        flexDirection: 'column',
+        boxShadow: '4px 0 24px rgba(0,0,0,0.1)',
+        zIndex: 1200,
+        position: 'fixed'
+      }}
+    >
+      <Box sx={{ p: 3, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <Box sx={{ bgcolor: 'primary.main', p: 1.5, borderRadius: '50%', mb: 2, display: 'inline-flex' }}>
+          <SchoolOutlined sx={{ fontSize: 32, color: 'white' }} />
+        </Box>
+        <Typography variant="h6" fontWeight="bold" sx={{ letterSpacing: 1 }}>
+          CFM Portal
+        </Typography>
+        <Typography variant="caption" sx={{ color: '#94a3b8', textTransform: 'uppercase', letterSpacing: 1.5, mt: 0.5 }}>
+          {user?.role}
+        </Typography>
+      </Box>
+
+      <Divider sx={{ borderColor: 'rgba(255,255,255,0.1)', mb: 2 }} />
+
+      <List sx={{ flexGrow: 1, px: 2, '& .MuiListItemButton-root': { borderRadius: 2, mb: 0.5 } }}>
+        {menuItems.filter(item => item.roles.includes(user?.role)).map((item, index) => {
+          const isActive = location.pathname === item.path;
+          return (
+            <ListItem key={index} disablePadding>
+              <ListItemButton 
+                component={NavLink} 
+                to={item.path}
+                sx={{
+                  bgcolor: isActive ? 'primary.main' : 'transparent',
+                  '&:hover': {
+                    bgcolor: isActive ? 'primary.dark' : 'rgba(255,255,255,0.05)',
+                  }
+                }}
+              >
+                <ListItemIcon sx={{ color: isActive ? 'white' : '#94a3b8', minWidth: 40 }}>
+                  {item.icon}
+                </ListItemIcon>
+                <ListItemText 
+                  primary={item.name} 
+                  slotProps={{ 
+                    primary: {
+                      fontWeight: isActive ? 'bold' : 'medium',
+                      color: isActive ? 'white' : '#cbd5e1'
+                    }
+                  }} 
+                />
+              </ListItemButton>
+            </ListItem>
+          );
+        })}
+      </List>
+
+      <Divider sx={{ borderColor: 'rgba(255,255,255,0.1)' }} />
+      
+      <Box sx={{ p: 2 }}>
+        <List disablePadding>
+          <ListItem disablePadding>
+            <ListItemButton 
+              onClick={logout}
+              sx={{ 
+                borderRadius: 2, 
+                color: '#ef4444',
+                '&:hover': { bgcolor: 'rgba(239, 68, 68, 0.1)' } 
+              }}
+            >
+              <ListItemIcon sx={{ color: '#ef4444', minWidth: 40 }}>
+                <LogoutOutlined />
+              </ListItemIcon>
+              <ListItemText primary="Logout" slotProps={{ primary: { fontWeight: 'bold' } }} />
+            </ListItemButton>
+          </ListItem>
+        </List>
+      </Box>
+    </Box>
   );
 };
 
